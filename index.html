@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mening bozorim</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230B7A83'/><path d='M5 11h22M5 21h12' stroke='%23fff' stroke-width='4' stroke-linecap='round'/><path d='M20 4v24' stroke='%23F0A94A' stroke-width='3'/></svg>">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Bozorim">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Sofia+Sans+Extra+Condensed:wght@500;700&display=swap">
+<script>
+  // Mavzu sahifa chizilishidan oldin qo'yiladi, aks holda oq rang yaltirab ketadi
+  try { document.documentElement.dataset.theme = localStorage.getItem('bozor.mavzu') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') }
+  catch { document.documentElement.dataset.theme = 'light' }
+</script>
+<style>
+  :root { --bg:#E9F0F3; --surface:#F8FBFC; --ink:#10303A; --muted:#4C6670; --line:#C9D8DE; --glaze:#0B7A83; --on-glaze:#fff; --saffron:#E0922F; --track:#D9E5EA; --warn:#A33A22; --ma1:#2A6FDB; --ma2:#B0459C; color-scheme:light }
+  :root[data-theme=dark] { --bg:#0F1F27; --surface:#162B34; --ink:#E3EEF1; --muted:#93ACB5; --line:#29434E; --glaze:#2F9BA2; --on-glaze:#06171C; --saffron:#F0A94A; --track:#1D353F; --warn:#FF9C82; --ma1:#4C8BEA; --ma2:#C868BC; color-scheme:dark }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:400 15px/1.45 Onest, "Segoe UI", sans-serif }
+  .page { max-width:1760px; margin:0 auto; padding:18px 24px 32px }
+  button, input { font:inherit; color:inherit }
+  button { cursor:pointer }
+  :focus-visible { outline:3px solid var(--saffron); outline-offset:2px }
+  h1, h2, h3, p { margin:0 }
+  .btn { background:none; border:1px solid var(--line); border-radius:8px; padding:6px 12px; min-height:36px }
+  .btn:hover { border-color:var(--glaze) }
+  .btn[aria-pressed=true] { background:var(--glaze); border-color:var(--glaze); color:var(--on-glaze) }
+
+  header { display:flex; align-items:flex-end; gap:18px; margin-bottom:14px }
+  .clock { font:700 64px/.82 "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.01em }
+  .when { flex:1; line-height:1.3 }
+  .when h1 { font-size:17px; font-weight:600 }
+  .when p { color:var(--muted) }
+
+  /* Kun chizig'i */
+  .day { --name:250px; position:relative; background:var(--surface); border-radius:12px; padding:30px 18px 14px }
+  .row { display:grid; grid-template-columns:var(--name) 1fr; align-items:center; min-height:34px }
+  .row button { display:block; width:100%; text-align:left; background:none; border:0; padding:3px 8px 3px 0; line-height:1.25; border-radius:6px }
+  .row button:hover b { color:var(--glaze) }
+  .row b { font-weight:600; display:block }
+  .row small { color:var(--muted); font-size:13px }
+  .track { position:relative; height:18px; background:var(--track); border-radius:5px; overflow:hidden }
+  .open { position:absolute; inset-block:0; background:var(--glaze); border-radius:5px; color:var(--on-glaze); font:700 15px/18px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; padding:0 6px; display:flex; justify-content:space-between; overflow:hidden; white-space:nowrap }
+  .scale { position:absolute; top:8px; left:calc(18px + var(--name)); right:18px; height:18px; color:var(--muted); font:500 15px/18px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif }
+  .scale span { position:absolute; transform:translateX(-50%) }
+  .now { position:absolute; top:6px; bottom:12px; left:calc(18px + var(--name)); right:18px; pointer-events:none }
+  .now i { position:absolute; top:0; bottom:0; width:3px; margin-left:-1.5px; background:var(--saffron); border-radius:2px }
+  .now i::before { content:attr(data-t); position:absolute; top:0; left:50%; transform:translateX(-50%); background:var(--saffron); color:#10303A; font:700 16px/20px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; padding:0 7px; border-radius:5px }
+  .hint { color:var(--muted); font-size:13px; margin-top:8px }
+
+  .notice { display:flex; gap:14px; align-items:center; justify-content:space-between; margin-top:14px; padding:10px 16px; border-radius:10px; border:1px solid var(--warn); color:var(--warn) }
+  .notice[hidden] { display:none }
+
+  main { display:grid; grid-template-columns:324px minmax(0,1fr); gap:18px; margin-top:18px; --h:max(560px, calc(100vh - 110px)) }
+  .panel { background:var(--surface); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; min-width:0 }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px 10px 16px; min-height:56px }
+  .bar h2 { font-size:17px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .set { display:flex; gap:6px }
+  .list, .chart { height:var(--h) }
+  .scroll { flex:1; overflow-y:auto; padding:0 12px 12px; position:relative; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+  .group h3 { position:sticky; top:0; z-index:3; background:var(--surface); font-size:14px; font-weight:600; color:var(--muted); padding:8px 4px 6px }
+  .group ul { list-style:none; margin:0; padding:0 }
+  .card { position:relative; display:flex; align-items:center; border-radius:9px; border-left:4px solid transparent; min-height:89px }
+  .card tv-single-ticker { flex:1; min-width:0; display:block }
+  .card:hover { background:var(--track) }
+  .card.on { border-left-color:var(--saffron); background:var(--track) }
+  /* Pastdagi "TradingView" havolasi ochiq qoladi */
+  .pick { position:absolute; inset:0 0 26px 0; background:none; border:0; border-radius:9px; z-index:2 }
+  .del { display:none; width:40px; height:40px; margin-right:4px; flex:none; background:none; border:1px solid var(--line); border-radius:8px; font-size:20px; line-height:1; color:var(--warn); z-index:3 }
+  .edit .del { display:block }
+  .edit .pick { right:48px }
+  .add { display:none; gap:6px; padding:6px 4px 10px; flex-wrap:wrap }
+  .edit .add { display:flex }
+  .add input { flex:1; min-width:0; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-height:36px }
+  .add p { flex-basis:100%; font-size:13px; color:var(--warn) }
+  .add p:empty { display:none }
+  .empty { color:var(--muted); font-size:14px; padding:4px 4px 10px }
+  .w { flex:1; min-height:0 }
+  .w > div, .w iframe { height:100% !important; width:100% !important; display:block }
+  /* Busiz tungi ko‘rinishda shaffof vidjetlar oq bo‘lib qoladi */
+  .w iframe { color-scheme:light }
+  .below { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px }
+  .below .panel { height:560px }
+
+  footer { margin-top:18px; color:var(--muted); font-size:13px; max-width:85ch }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:var(--bg); border-radius:10px; padding:10px 10px 10px 18px; display:flex; gap:14px; align-items:center; z-index:9 }
+  .toast[hidden] { display:none }
+  .toast button { background:none; border:1px solid currentColor; border-radius:7px; padding:4px 12px; min-height:34px }
+
+  /* ---------- Mashq ---------- */
+  [hidden] { display:none !important }
+  .practice { display:grid; grid-template-columns:minmax(0,1fr) 324px; gap:18px; --h:max(580px, calc(100vh - 118px)) }
+  .practice > .panel { height:var(--h) }
+  .tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px }
+  .tools form { display:flex; gap:6px; margin-left:auto }
+  .field { background:var(--bg); color:inherit; font:inherit; border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-height:36px; min-width:0 }
+  .btn:disabled, .deal button:disabled { opacity:.45; cursor:not-allowed }
+  .cutBtn { display:inline-flex; align-items:center; gap:7px }
+  .cutBtn svg, .veil svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+  .msg { padding:0 16px 8px; min-height:30px; color:var(--muted); font-size:14px }
+  .msg.bad { color:var(--warn) }
+  .msg button { margin-left:10px }
+  .canvas { position:relative; flex:1; min-height:0; overflow:hidden }
+  .canvas > div:first-child { position:absolute; inset:0 }
+  .veil { position:absolute; top:0; right:0; bottom:0; z-index:5; pointer-events:none; border-left:2px solid var(--saffron); background:color-mix(in srgb, var(--surface) 74%, transparent) }
+  .veil svg { position:absolute; left:-10px; color:var(--ink); transform:rotate(-90deg) }
+  .veil b { position:absolute; left:0; bottom:4px; transform:translateX(-50%); background:var(--saffron); color:#10303A; font:700 16px/22px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; padding:0 8px; border-radius:5px; white-space:nowrap }
+  .canvas.grab, .canvas.grab * { cursor:ns-resize !important }
+  .legend { position:absolute; top:6px; left:12px; z-index:4; pointer-events:none; display:flex; flex-wrap:wrap; gap:2px 16px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums }
+  .legend span { white-space:pre; background:color-mix(in srgb, var(--surface) 78%, transparent); border-radius:4px; padding:0 3px }
+  .legend i { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px }
+  .legend b { color:var(--ink); font-weight:500 }
+  .menu { position:relative }
+  @media (max-width:560px) { .tools { position:relative } .menu { position:static } .menu > div { left:12px !important; right:12px; width:auto !important } }
+  .menu summary { list-style:none; cursor:pointer; display:flex; align-items:center }
+  .menu summary::-webkit-details-marker { display:none }
+  .menu[open] summary { border-color:var(--glaze) }
+  .menu > div { position:absolute; top:calc(100% + 6px); left:0; z-index:8; width:270px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px; display:grid; gap:8px; box-shadow:0 10px 28px rgb(6 23 28 / .22) }
+  .menu > div > div { display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .menu label { display:flex; align-items:center; gap:9px; min-height:32px; cursor:pointer }
+  .menu input[type=checkbox] { width:18px; height:18px; accent-color:var(--glaze); margin:0 }
+  .menu .field { width:76px; text-align:right }
+  .player { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px; border-top:1px solid var(--line) }
+  .player p { margin-left:auto; font-variant-numeric:tabular-nums }
+  .main { background:var(--glaze); border-color:var(--glaze); color:var(--on-glaze); font-weight:500 }
+  .main:hover { filter:brightness(1.08) }
+  .money { padding:0 16px 14px; border-bottom:1px solid var(--line) }
+  .money strong { display:block; font:700 44px/1 "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; font-variant-numeric:tabular-nums }
+  .deal { padding:14px 16px; border-bottom:1px solid var(--line); display:grid; gap:10px }
+  .deal label { display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .deal .field { width:130px; text-align:right }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  .pair button { border:0; border-radius:8px; min-height:52px; padding:6px; color:#fff; font-weight:600; line-height:1.2 }
+  .pair small { display:block; font-weight:400; font-size:12.5px }
+  .buy { background:#077A68 } .sell { background:#C62F3E }
+  .deal > button { min-height:44px }
+  .deal .lvl { display:grid; grid-template-columns:1fr 116px; gap:2px 10px; align-items:center }
+  .deal .lvl .field { width:100% }
+  .deal .lvl small { grid-column:2; text-align:right; font-variant-numeric:tabular-nums; min-height:18px }
+  .note { font-size:13px; color:var(--muted) }
+  .up { color:#077A68 } .down { color:#C62F3E }
+  :root[data-theme=dark] .up { color:#3CC9AF } :root[data-theme=dark] .down { color:#FF7F8A }
+  .big { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums }
+  .results { margin-top:18px }
+  .results .empty { padding:0 16px 16px }
+  .rgrid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:24px; padding:0 16px 16px }
+  .rgrid h3 { font-size:14px; font-weight:600; color:var(--muted); margin-bottom:6px }
+  .curve { position:relative; min-height:240px; border-radius:8px }
+  .curve svg { display:block }
+  .curve text { fill:var(--muted); font:400 12px Onest, "Segoe UI", sans-serif; font-variant-numeric:tabular-nums }
+  .curve .grid { stroke:var(--track) } .curve .base { stroke:var(--muted); stroke-dasharray:4 4 } .curve .cross { stroke:var(--muted) }
+  .curve .line { fill:none; stroke:var(--glaze); stroke-width:2; stroke-linejoin:round; stroke-linecap:round }
+  .curve .dot { fill:var(--glaze); stroke:var(--surface); stroke-width:2 }
+  .tip { position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:7px 11px; display:grid; font-size:13px; color:var(--muted); white-space:nowrap; box-shadow:0 6px 18px rgb(6 23 28 / .18) }
+  .tip b { color:var(--ink); font-size:15px; font-weight:600 }
+  .facts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px 18px; margin:0; align-content:start }
+  .facts dt { color:var(--muted); font-size:13px }
+  .facts dd { margin:0 } .facts dd b { display:block; font-size:19px; font-weight:600; font-variant-numeric:tabular-nums }
+  .facts dd small { color:var(--muted); font-size:12.5px; line-height:1.3; display:block }
+  .trades { flex:1; overflow-y:auto; padding:10px 16px 14px; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+  .trades h3 { font-size:14px; font-weight:600; color:var(--muted); margin-bottom:4px }
+  .trades ul { list-style:none; margin:0; padding:0 }
+  .trades li { display:grid; grid-template-columns:1fr auto; gap:0 10px; padding:8px 0; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums }
+  .trades li small { grid-column:1/-1; color:var(--muted); font-size:12.5px }
+
+  /* Kurs, signal, izoh */
+  textarea { font:inherit; color:inherit }
+  .rates { background:var(--surface); border-radius:12px; margin-top:14px; padding:12px 18px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 34px }
+  .rates h2 { font-size:15px; font-weight:600 }
+  .rhead p { color:var(--muted); font-size:13px }
+  .rhead p.bad { color:var(--warn) }
+  .rhead button { background:none; border:0; padding:0 0 0 6px; text-decoration:underline; color:inherit }
+  .rates ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 28px; flex:1; font-variant-numeric:tabular-nums }
+  .rates li small { display:block; color:var(--muted); font-size:13px }
+  .rates li b { font-size:17px; font-weight:600; margin-right:7px }
+  .rates li span { font-size:13px }
+  .rates form { display:flex; align-items:center; gap:8px }
+  .rates .field { text-align:right; font-variant-numeric:tabular-nums }
+  .rates input.field { width:132px } .rates #kB { width:172px }
+  .rates select.field { text-align:left }
+  .field[aria-invalid=true] { border-color:var(--warn) }
+
+  header { position:relative }
+  .sig > div { left:auto; right:0; width:348px; gap:12px; max-height:min(640px, 80vh); overflow-y:auto }
+  .sig form { display:grid; gap:8px }
+  .sig label { justify-content:space-between; cursor:default }
+  .sig .field { width:172px }
+  .sig select.field { text-align:left }
+  .sig > div .btn { min-height:40px }
+  .sig .warn { border-color:var(--warn); color:var(--warn) }
+  .serr { color:var(--warn); font-size:13px }
+  .serr:empty, .sig ul:empty { display:none }
+  .sig ul { list-style:none; margin:0; padding:0; border-top:1px solid var(--line) }
+  .sig li { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums }
+  .sig li > div { flex:1; min-width:0 }
+  .sig li b { font-weight:600; display:block }
+  .sig li small { color:var(--muted); font-size:13px }
+  .sig li button { width:36px; height:36px; flex:none; background:none; border:1px solid var(--line); border-radius:8px; font-size:18px; line-height:1; color:var(--warn) }
+  .alarm { position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:10; width:max-content; max-width:calc(100vw - 24px); background:#F0A94A; color:#10303A; border-radius:12px; padding:12px 12px 12px 20px; display:flex; align-items:center; gap:18px; box-shadow:0 14px 40px rgb(6 23 28 / .35) }
+  .alarm[hidden] { display:none }
+  .alarm ul { list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:16px; font-weight:600 }
+  .alarm small { display:block; font-weight:400; font-size:13px }
+  .alarm button { background:#10303A; color:#fff; border:0; border-radius:8px; padding:8px 16px; min-height:42px; font-weight:500 }
+
+  .deal label.why { display:grid; justify-content:stretch; gap:4px }
+  .deal .why textarea, .trades textarea { width:100%; text-align:left; resize:vertical; min-height:58px; display:block }
+  .thead { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px }
+  .thead .btn { min-height:32px; padding:3px 10px; font-size:13px; white-space:nowrap }
+  .trades li > p { grid-column:1/-1; margin-top:4px; padding:5px 9px; background:var(--track); border-radius:7px; font-size:13.5px; overflow-wrap:anywhere; white-space:pre-line }
+  .trades li > .edit1 { grid-column:1/-1; justify-self:start; background:none; border:0; padding:4px 0; min-height:28px; font-size:13px; color:var(--glaze); text-decoration:underline; text-underline-offset:3px }
+  .trades li > form { grid-column:1/-1; display:grid; gap:6px; margin-top:6px }
+  .practice > .panel + .panel { overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+  .practice > .panel + .panel > * { flex:none }
+  .practice .trades { overflow:visible }
+  @media (max-width:760px) { header { flex-wrap:wrap; gap:12px } .sig { position:static } .sig > div { left:0; right:0; width:auto } .rates { padding-inline:14px } .rhead { flex-basis:100% } .rates form { flex-wrap:wrap; width:100% } .rates .field, .rates #kB { flex:1 1 110px; width:auto } .rates #kB { flex-basis:150px } }
+  @media (pointer:coarse) { input, select, textarea, .field { font-size:16px !important } .btn, .field { min-height:42px } .trades li > .edit1 { min-height:40px } .thead .btn { min-height:40px } }
+
+  @media (max-width:960px) {
+    .practice { grid-template-columns:minmax(0,1fr) }
+    .practice > .panel + .panel { height:auto }
+    .tools form { margin-left:0 }
+    .rgrid { grid-template-columns:minmax(0,1fr) }
+    .facts { grid-template-columns:repeat(2, minmax(0,1fr)) }
+    main, .below { grid-template-columns:minmax(0,1fr) }
+    .chart { order:-1; height:70vh; min-height:440px }
+    .list { height:auto; max-height:640px }
+  }
+  @media (max-width:640px) {
+    .page { padding:14px 12px 24px }
+    header { flex-wrap:wrap; gap:12px }
+    .clock { font-size:52px }
+    .day { --name:0px; padding-inline:14px }
+    .scale, .now { left:14px; right:14px }
+    .row { grid-template-columns:minmax(0,1fr); padding-bottom:8px }
+    .row button b, .row button small { display:inline }
+    .row button { position:relative; z-index:1 }
+    .row button b { margin-right:6px }
+    .row button b, .row button small { background:var(--surface) }
+    .when { flex-basis:50% }
+    .scale span:nth-child(even) { display:none }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="clock" id="clock">00:00</div>
+    <div class="when"><h1>Mening bozorim</h1><p id="date"></p></div>
+    <nav class="set" aria-label="Bo‘limlar"><button class="btn" id="tabBozor" type="button">Bozor</button><button class="btn" id="tabMashq" type="button">Mashq</button></nav>
+    <details class="menu sig" id="sMenu"><summary class="btn" id="sBtn">Signal</summary><div>
+      <form id="sForm" autocomplete="off">
+        <label>Nima <select class="field" id="sSym"></select></label>
+        <label>Qaysi narxda, $ <input class="field" id="sPrice" inputmode="decimal"></label>
+        <p class="note" id="sNow"></p>
+        <button class="btn main">Signal qo‘yish</button>
+        <p class="serr" id="sErr" role="alert"></p>
+      </form>
+      <ul id="sList"></ul>
+      <p class="note">Narx shu joyga yetganda ovoz chiqadi. Buning uchun sahifa ochiq tursin, kompyuter yoki telefon ekrani o‘chmasin. Sahifa yopiq paytda yetgan bo‘lsa, keyingi ochganingizda aytadi.</p>
+      <button class="btn" id="sTest" type="button">Ovozni eshitib ko‘rish</button>
+    </div></details>
+    <button class="btn" id="theme" type="button"></button>
+  </header>
+
+<div id="bozor">
+  <section class="day" aria-label="Bozorlar bugun qachon ochiq, Toshkent vaqti">
+    <div class="scale" id="scale" aria-hidden="true"></div>
+    <div id="rows"></div>
+    <div class="now" aria-hidden="true"><i id="now"></i></div>
+  </section>
+
+  <section class="rates" aria-label="Markaziy bank kursi va hisoblagich">
+    <div class="rhead"><h2>Markaziy bank kursi</h2><p id="kDate" role="status"></p></div>
+    <ul id="kList"></ul>
+    <form id="kCalc" autocomplete="off">
+      <input class="field" id="kA" inputmode="decimal" value="100" aria-label="Valyuta miqdori"><select class="field" id="kCur" aria-label="Qaysi valyuta"></select>
+      <span aria-hidden="true">=</span><input class="field" id="kB" inputmode="decimal" aria-label="So‘mda"><span>so‘m</span>
+    </form>
+  </section>
+
+  <div class="notice" id="offline" role="alert" hidden>
+    <span>TradingView bilan aloqa yo‘q. Internetni tekshirib, sahifani yangilang.</span>
+    <button class="btn" type="button" onclick="location.reload()">Yangilash</button>
+  </div>
+
+  <main>
+    <section class="panel list" id="list" aria-label="Narxlar ro‘yxati">
+      <div class="bar"><h2>Narxlar</h2><button class="btn" id="edit" type="button" aria-pressed="false">O‘zgartirish</button></div>
+      <div class="scroll" id="scroll"></div>
+    </section>
+    <section class="panel chart" aria-label="Grafik">
+      <div class="bar"><h2 id="title"></h2></div>
+      <div class="w" id="chart"></div>
+    </section>
+  </main>
+
+  <div class="below">
+    <section class="panel" aria-label="Yangiliklar">
+      <div class="bar"><h2>Yangiliklar</h2>
+        <div class="set"><button class="btn" id="newsAll" type="button">Hammasi</button><button class="btn" id="newsOne" type="button"></button></div></div>
+      <div class="w" id="news"></div>
+    </section>
+    <section class="panel" aria-label="Iqtisodiy kalendar">
+      <div class="bar"><h2>Iqtisodiy kalendar</h2></div>
+      <div class="w" id="events"></div>
+    </section>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+<div id="mashq" hidden>
+  <div class="practice">
+    <section class="panel" aria-label="Mashq grafigi">
+      <div class="tools">
+        <select class="field" id="pSym" aria-label="Nimada mashq qilasiz"></select>
+        <div class="set" id="pTf" role="group" aria-label="Bitta sham qancha vaqt"></div>
+        <button class="btn cutBtn" id="pCut" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#qaychi"/></svg><span>Qaychi</span></button>
+        <details class="menu" id="pInd"><summary class="btn">Indikatorlar</summary><div>
+          <div><label><input type="checkbox" id="i_ma1">MA, qisqa</label><input class="field" type="number" id="n_ma1" min="2" max="400" aria-label="Qisqa MA: nechta sham"></div>
+          <div><label><input type="checkbox" id="i_ma2">MA, uzun</label><input class="field" type="number" id="n_ma2" min="2" max="400" aria-label="Uzun MA: nechta sham"></div>
+          <div><label><input type="checkbox" id="i_rsi">RSI</label><input class="field" type="number" id="n_rsi" min="2" max="400" aria-label="RSI: nechta sham"></div>
+          <p class="note">Raqam: nechta oxirgi sham hisobga olinishi. MA narxning o‘rtachasi. RSI 70 dan baland bo‘lsa narx tez oshgan, 30 dan past bo‘lsa tez tushgan.</p></div></details>
+        <button class="btn" id="pRandom" type="button" title="Keyin nima bo‘lganini ko‘rmasdan boshlaysiz">Tasodifiy kun</button>
+        <form id="pGo"><input class="field" id="pDate" type="date" aria-label="Boshlash sanasi" required><button class="btn">O‘tish</button></form>
+      </div>
+      <p class="msg" id="pMsg" role="status"></p>
+      <div class="canvas"><div id="pChart"></div><div class="legend" id="pLegend"></div>
+        <div class="veil" id="pVeil" hidden><svg viewBox="0 0 24 24"><use href="#qaychi"/></svg><b></b></div></div>
+      <div class="player">
+        <button class="btn main" id="pStep" type="button" title="Klaviaturada: o‘ngga strelka">Keyingi sham</button>
+        <button class="btn" id="pPlay" type="button">Avtomatik</button>
+        <select class="field" id="pSpeed" aria-label="Avtomatik ochish tezligi"><option value="1500">Sekin</option><option value="600" selected>O‘rtacha</option><option value="150">Tez</option></select>
+        <button class="btn" id="pExit" type="button">Butun grafik</button>
+        <p id="pWhen"></p>
+      </div>
+    </section>
+    <section class="panel" aria-label="O‘yin puli hisobi">
+      <div class="bar"><h2>O‘yin puli</h2><button class="btn" id="pReset" type="button">Qaytadan</button></div>
+      <div class="money"><strong id="pMoney"></strong><span id="pTotal"></span></div>
+      <div class="deal" id="pNew">
+        <label>Savdo summasi, $ <input class="field" id="pSum" type="number" min="1" step="any" value="1000" inputmode="decimal"></label>
+        <label>Stop-loss, % <input class="field" id="pSlPct" type="number" min="0.05" max="99" step="any" placeholder="yo‘q" inputmode="decimal"></label>
+        <label>Take-profit, % <input class="field" id="pTpPct" type="number" min="0.05" max="99" step="any" placeholder="yo‘q" inputmode="decimal"></label>
+        <label class="why">Nega kirmoqchisiz? <textarea class="field" id="pNote" rows="2" maxlength="300" placeholder="Masalan: narx MA 20 dan oshdi"></textarea></label>
+        <div class="pair"><button class="buy" id="pBuy" type="button">Olish<small>narx oshsa foyda</small></button><button class="sell" id="pSell" type="button">Sotish<small>narx tushsa foyda</small></button></div>
+        <p class="note" id="pHint"></p>
+      </div>
+      <div class="deal" id="pOpen" hidden>
+        <p id="pPos"></p><p class="big" id="pPl"></p>
+        <label class="lvl"><span>Stop-loss, narx</span><input class="field" id="pSl" type="number" step="any" placeholder="yo‘q" inputmode="decimal"><small id="pSlRes"></small></label>
+        <label class="lvl"><span>Take-profit, narx</span><input class="field" id="pTp" type="number" step="any" placeholder="yo‘q" inputmode="decimal"><small id="pTpRes"></small></label>
+        <p class="note">Chiziqlarni grafikda sichqoncha bilan surib ham o‘zgartirasiz.</p>
+        <label class="why">Izoh <textarea class="field" id="pNoteOpen" rows="2" maxlength="300" placeholder="Nega kirdingiz, nimani kutyapsiz?"></textarea></label>
+        <button class="btn main" id="pClose" type="button">Savdoni yopish</button>
+      </div>
+      <div class="trades"><div class="thead"><h3 id="pStat"></h3><button class="btn" id="pLoss" type="button" aria-pressed="false" title="Faqat zararli savdolarni ko‘rsatish" hidden>Zararlilar</button></div><ul id="pList"></ul></div>
+    </section>
+  </div>
+  <section class="panel results" aria-label="Natijalar tahlili">
+    <div class="bar"><h2>Natijalar tahlili</h2></div>
+    <p class="empty" id="rEmpty">Birinchi savdoni yopganingizdan keyin tahlil shu yerda chiqadi.</p>
+    <div id="rBody" hidden>
+      <div class="rgrid"><div><h3>Har savdodan keyin hisobdagi pul</h3><div class="curve" id="rCurve" tabindex="0"></div></div><dl class="facts" id="rList"></dl></div>
+      <p class="note" id="rNote" style="padding:0 16px 16px"></p>
+    </div>
+  </section>
+  <footer style="margin-top:18px;color:var(--muted);font-size:13px;max-width:85ch">Pul haqiqiy emas. Eski narxlar Binance birjasidan olinadi. Oltin o‘rnida PAXG narxi turadi: u bir untsiya oltinga bog‘langan, lekin oltindan biroz farq qilishi mumkin. Yevro USDT’ga nisbatan olingan. Bitta sham ichida stop-loss ham, take-profit ham tegsa, qaysi biri oldin bo‘lgani 15 daqiqalik shamlardan aniqlanadi, unda ham bilinmasa stop-loss hisoblanadi. Birja haqi hisobga olinmaydi, shuning uchun haqiqiy savdoda natija pastroq bo‘ladi.</footer>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qaychi" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 12 12M20 4 8.1 15.9M14.8 14.8 20 20"/></symbol></svg>
+</div>
+<div class="alarm" id="sAlarm" role="alert" hidden><ul id="sHits"></ul><button type="button" id="sStop">To‘xtatish</button></div>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button">Qaytarish</button></div>
+
+<script type="module" src="https://widgets.tradingview-widget.com/w/ru/tv-single-ticker.js"></script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem('bozor.' + k)); return v ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('bozor.' + k, JSON.stringify(v)) } catch {} },
+}
+
+/* ---------- Bozorlar va belgilar ---------- */
+const MARKETS = [
+  { id: 'kripto', name: 'Kripto', list: ['BINANCE:BTCUSDT', 'BINANCE:ETHUSDT', 'BINANCE:SOLUSDT'], more: ['BINANCE:BNBUSDT', 'BINANCE:XRPUSDT'] },
+  { id: 'xomashyo', name: 'Oltin va neft', list: ['OANDA:XAUUSD', 'OANDA:XAGUSD', 'TVC:USOIL', 'TVC:UKOIL'], more: ['OANDA:NATGASUSD'] },
+  { id: 'valyuta', name: 'Valyuta', list: ['FX_IDC:USDUZS', 'FX_IDC:EURUZS', 'FX:EURUSD', 'FX_IDC:USDRUB'], more: ['FX_IDC:CNYUZS', 'FX:GBPUSD'] },
+  { id: 'aksiya', name: 'Aksiyalar', list: ['NASDAQ:AAPL', 'NASDAQ:TSLA', 'NASDAQ:NVDA', 'FOREXCOM:SPXUSD'], more: ['NASDAQ:MSFT', 'NASDAQ:GOOGL', 'NASDAQ:QQQ'] },
+]
+const NAMES = {
+  'BINANCE:BTCUSDT': 'Bitkoin', 'BINANCE:ETHUSDT': 'Ethereum', 'BINANCE:SOLUSDT': 'Solana', 'BINANCE:BNBUSDT': 'BNB', 'BINANCE:XRPUSDT': 'XRP',
+  'OANDA:XAUUSD': 'Oltin', 'OANDA:XAGUSD': 'Kumush', 'TVC:USOIL': 'Neft WTI', 'TVC:UKOIL': 'Neft Brent', 'OANDA:NATGASUSD': 'Tabiiy gaz',
+  'FX_IDC:USDUZS': 'Dollar / so‘m', 'FX_IDC:EURUZS': 'Yevro / so‘m', 'FX:EURUSD': 'Yevro / dollar', 'FX_IDC:USDRUB': 'Dollar / rubl', 'FX_IDC:CNYUZS': 'Yuan / so‘m', 'FX:GBPUSD': 'Funt / dollar',
+  'NASDAQ:AAPL': 'Apple', 'NASDAQ:TSLA': 'Tesla', 'NASDAQ:NVDA': 'Nvidia', 'NASDAQ:MSFT': 'Microsoft', 'NASDAQ:GOOGL': 'Google', 'NASDAQ:QQQ': 'Nasdaq 100 fondi', 'FOREXCOM:SPXUSD': 'S&P 500',
+}
+const nameOf = s => NAMES[s] || s.split(':')[1]
+
+/* ---------- Ish vaqti ----------
+   Jadval Nyu-York soatida berilgan, Toshkentga brauzerning o'zi o'tkazadi (yozgi vaqt ham hisobga olinadi).
+   Birja bayramlari: nyse.com/markets/hours-calendars, 2026-2028. */
+const HOLIDAYS = new Set(['2026-12-25',
+  '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24',
+  '2028-01-17', '2028-02-21', '2028-04-14', '2028-05-29', '2028-06-19', '2028-07-04', '2028-09-04', '2028-11-23', '2028-12-25'])
+const SHORT_DAYS = new Set(['2026-12-24', '2027-11-26', '2028-07-03', '2028-11-24'])
+const HOUR = 36e5, DAY = 24 * HOUR, TASHKENT = 5 * HOUR
+const WEEK = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba']
+const MONTH = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+const nyFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+const nyWall = t => { const p = Object.fromEntries(nyFmt.formatToParts(t).map(x => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) }
+const nyToUtc = wall => { let t = wall + 5 * HOUR; for (let i = 0; i < 2; i++) t += wall - nyWall(t); return t }
+
+function sessions(id, now) {
+  if (id === 'kripto') return [[-Infinity, Infinity]]
+  const out = [], today = Math.floor(nyWall(now) / DAY) * DAY
+  for (let i = -8; i <= 9; i++) {
+    const d = today + i * DAY, wd = new Date(d).getUTCDay(), key = new Date(d).toISOString().slice(0, 10)
+    if (id === 'valyuta' && wd === 0) out.push([nyToUtc(d + 17 * HOUR), nyToUtc(d + 5 * DAY + 17 * HOUR)])
+    if (id === 'xomashyo' && wd <= 4) out.push([nyToUtc(d + 18 * HOUR), nyToUtc(d + DAY + 17 * HOUR)])
+    if (id === 'aksiya' && wd >= 1 && wd <= 5 && !HOLIDAYS.has(key)) out.push([nyToUtc(d + 9.5 * HOUR), nyToUtc(d + (SHORT_DAYS.has(key) ? 13 : 16) * HOUR), SHORT_DAYS.has(key)])
+  }
+  return out
+}
+const tash = t => new Date(t + TASHKENT)
+const hhmm = t => tash(t).toISOString().slice(11, 16)
+const dayNo = t => Math.floor((t + TASHKENT) / DAY)
+function when(t, now) {
+  const d = dayNo(t) - dayNo(now)
+  return (d === 0 ? '' : d === 1 ? 'ertaga ' : WEEK[tash(t).getUTCDay()] + ' ') + hhmm(t)
+}
+function status(id, now) {
+  const all = sessions(id, now), cur = all.find(([a, b]) => a <= now && now < b)
+  if (cur) return cur[1] === Infinity ? 'Doim ochiq' : `Ochiq, ${when(cur[1], now)} gacha`
+  const next = all.find(([a]) => a > now)
+  if (!next) return 'Yopiq'
+  return `Yopiq, ${when(next[0], now)} da ochiladi` + (next[2] ? ', qisqa kun' : '')
+}
+
+/* ---------- Kun chizig'i ---------- */
+for (let h = 0; h <= 24; h += 3) { const s = el('span', { textContent: h }); s.style.left = h / 24 * 100 + '%'; $('scale').append(s) }
+for (const m of MARKETS) {
+  m.status = el('small'); m.track = el('div', { className: 'track' })
+  const b = el('button', { type: 'button', title: m.name + ' narxlariga o‘tish' }, el('b', { textContent: m.name }), m.status)
+  b.onclick = () => $('scroll').scrollTo({ top: m.box.offsetTop, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  $('rows').append(el('div', { className: 'row' }, b, m.track))
+}
+function tick() {
+  const now = Date.now(), t = tash(now), start = dayNo(now) * DAY - TASHKENT
+  $('clock').textContent = hhmm(now)
+  $('date').textContent = `Toshkent, ${WEEK[t.getUTCDay()]}, ${t.getUTCDate()}-${MONTH[t.getUTCMonth()]}`
+  $('now').style.left = (now - start) / DAY * 100 + '%'
+  $('now').dataset.t = hhmm(now)
+  for (const m of MARKETS) {
+    m.status.textContent = status(m.id, now)
+    m.track.replaceChildren(...sessions(m.id, now).filter(([a, b]) => b > start && a < start + DAY).map(([a, b]) => {
+      const from = Math.max(a, start), to = Math.min(b, start + DAY), wide = (to - from) / DAY * m.track.clientWidth > 74
+      const bar = el('div', { className: 'open' }, el('span', { textContent: a > start && wide ? hhmm(a) : '' }), el('span', { textContent: b < start + DAY && wide ? hhmm(b) : '' }))
+      bar.style.left = (from - start) / DAY * 100 + '%'; bar.style.width = (to - from) / DAY * 100 + '%'
+      return bar
+    }))
+  }
+  $('foot').textContent = 'Narxlar, grafik, yangiliklar va kalendar TradingView’dan, so‘m kursi Markaziy bankdan (cbu.uz) olinadi, ayrimlari kechikib kelishi mumkin. Ish vaqti odatiy jadval bo‘yicha, Toshkent soatida. AQSH birjasining bayramlari '
+    + (t.getUTCFullYear() > 2028 ? '2028-yilgacha kiritilgan, endi yangilash kerak.' : 'hisobga olingan, oltin, neft va valyuta esa bayram kunlari boshqacha ishlashi mumkin.')
+}
+
+/* ---------- Holat ---------- */
+const saved = store.get('royxat', {})
+const lists = Object.fromEntries(MARKETS.map(m => [m.id, Array.isArray(saved[m.id]) ? saved[m.id].filter(s => typeof s === 'string') : [...m.list]]))
+let selected = store.get('tanlangan', 'OANDA:XAUUSD'), newsMode = 'all'
+const theme = () => document.documentElement.dataset.theme
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim()
+
+/* ---------- TradingView vidjetlari ----------
+   Grafik Asia/Tashkent nomini tanimaydi, shuning uchun soati bir xil (UTC+5) Ashxobod yozilgan. */
+function widget(id, kind, options) {
+  const s = el('script', { src: `https://s3.tradingview.com/external-embedding/embed-widget-${kind}.js`, async: true, textContent: JSON.stringify(options) })
+  s.onerror = () => { $('offline').hidden = false }
+  $(id).replaceChildren(el('div', { className: 'tradingview-widget-container' }, el('div', { className: 'tradingview-widget-container__widget' }), s))
+}
+const drawChart = () => widget('chart', 'advanced-chart', { autosize: true, symbol: selected, interval: 'D', timezone: 'Asia/Ashkhabad', theme: theme(), style: '1', locale: 'ru', backgroundColor: css('--surface'), allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true })
+const drawNews = () => widget('news', 'timeline', { ...(newsMode === 'all' ? { feedMode: 'all_symbols' } : { feedMode: 'symbol', symbol: selected }), displayMode: 'regular', colorTheme: theme(), isTransparent: true, locale: 'ru', width: '100%', height: '100%' })
+const drawEvents = () => widget('events', 'events', { colorTheme: theme(), isTransparent: true, locale: 'ru', importanceFilter: '0,1', countryFilter: 'us,eu,gb,ru,cn', width: '100%', height: '100%' })
+
+/* ---------- Ro'yxat ---------- */
+function drawList() {
+  const top = $('scroll').scrollTop
+  $('scroll').replaceChildren(...MARKETS.map(m => {
+    const ul = el('ul', {}, ...lists[m.id].map(s => {
+      const tv = el('tv-single-ticker'); tv.setAttribute('symbol', s); tv.setAttribute('theme', theme()); tv.setAttribute('transparent', '')
+      const pick = el('button', { type: 'button', className: 'pick', title: nameOf(s) + ' grafigini ochish', onclick: () => choose(s) }); pick.setAttribute('aria-label', pick.title)
+      const del = el('button', { type: 'button', className: 'del', textContent: '×', title: nameOf(s) + ': ro‘yxatdan olib tashlash', onclick: () => remove(m.id, s) }); del.setAttribute('aria-label', del.title)
+      const li = el('li', { className: 'card' }, tv, pick, del); li.dataset.s = s
+      return li
+    }))
+    const dl = el('datalist', { id: 'dl-' + m.id }, ...[...m.list, ...m.more].filter(s => !lists[m.id].includes(s)).map(s => el('option', { value: nameOf(s) })))
+    const inp = el('input', { placeholder: 'Nomi yoki belgisi', autocomplete: 'off' }); inp.setAttribute('list', dl.id); inp.setAttribute('aria-label', m.name + ': nomi yoki belgisi')
+    const err = el('p'); err.setAttribute('role', 'alert')
+    const form = el('form', { className: 'add', onsubmit: e => { e.preventDefault(); err.textContent = add(m, inp.value) || '' } }, inp, el('button', { className: 'btn', textContent: 'Qo‘shish' }), dl, err)
+    m.box = el('div', { className: 'group' }, el('h3', { textContent: m.name }), ul)
+    if (!lists[m.id].length) m.box.append(el('p', { className: 'empty', textContent: 'Bu yerda hozircha narx yo‘q. «O‘zgartirish» orqali qo‘shing.' }))
+    m.box.append(form)
+    return m.box
+  }))
+  $('scroll').scrollTop = top
+  mark()
+}
+function mark() {
+  for (const c of document.querySelectorAll('.card')) { const on = c.dataset.s === selected; c.classList.toggle('on', on); c.querySelector('.pick').setAttribute('aria-pressed', on) }
+  $('title').textContent = nameOf(selected)
+  $('newsOne').textContent = 'Faqat ' + nameOf(selected)
+  $('newsAll').setAttribute('aria-pressed', newsMode === 'all'); $('newsOne').setAttribute('aria-pressed', newsMode === 'one')
+}
+function choose(s) {
+  if (s === selected) return
+  selected = s; store.set('tanlangan', s); mark(); drawChart()
+  if (newsMode === 'one') drawNews()
+}
+function add(m, text) {
+  const q = text.trim().replace(/[‘’ʻʼ`]/g, "'").toLowerCase()
+  if (!q) return 'Avval nomini yozing.'
+  const known = [...m.list, ...m.more].find(s => nameOf(s).replace(/‘/g, "'").toLowerCase() === q)
+  const s = known || text.trim().toUpperCase()
+  if (!/^[A-Z0-9_]+:[A-Z0-9_.!]+$/.test(s)) return 'Ro‘yxatdan tanlang yoki belgini BIRJA:NOMI ko‘rinishida yozing, masalan NASDAQ:MSFT.'
+  if (lists[m.id].includes(s)) return nameOf(s) + ' ro‘yxatda bor.'
+  lists[m.id].push(s); store.set('royxat', lists); drawList()
+}
+let toastTimer
+function remove(id, s) {
+  const i = lists[id].indexOf(s); if (i < 0) return
+  lists[id].splice(i, 1); store.set('royxat', lists); drawList()
+  toast(nameOf(s) + ' olib tashlandi', () => { lists[id].splice(i, 0, s); store.set('royxat', lists); drawList() })
+}
+function toast(text, undo) {
+  const t = $('toast'); t.firstElementChild.textContent = text; t.hidden = false
+  t.lastElementChild.onclick = () => { undo(); t.hidden = true }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true }, 8000)
+}
+
+/* ---------- Tugmalar ---------- */
+$('edit').onclick = e => { const on = $('list').classList.toggle('edit'); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Tayyor' : 'O‘zgartirish' }
+$('newsAll').onclick = () => { newsMode = 'all'; mark(); drawNews() }
+$('newsOne').onclick = () => { newsMode = 'one'; mark(); drawNews() }
+const label = () => { $('theme').textContent = theme() === 'dark' ? 'Kunduzgi ko‘rinish' : 'Tungi ko‘rinish' }
+$('theme').onclick = () => {
+  document.documentElement.dataset.theme = theme() === 'dark' ? 'light' : 'dark'
+  try { localStorage.setItem('bozor.mavzu', theme()) } catch {}
+  label()
+  if (marketDrawn) { drawList(); drawChart(); drawNews(); drawEvents() }
+  if (chart) { chart.applyOptions(look()); drawInd(); drawMarks() }
+}
+addEventListener('resize', tick)
+addEventListener('offline', () => { $('offline').hidden = false })
+addEventListener('online', () => { $('offline').hidden = true })
+setTimeout(() => { if (!customElements.get('tv-single-ticker')) $('offline').hidden = false }, 15000)
+
+
+/* ================= MASHQ =================
+   Eski narxlarni yashirib, shamlarni birma-bir ochish va o'yin puliga savdo.
+   Asosiy qoida: P.T "hozirgi" vaqt. Undan keyin yopilgan sham hech qachon chizilmaydi. */
+const API = 'https://data-api.binance.vision/api/v3/klines'
+const LIB = 'lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js'
+const LIB_HASH = 'sha384-oqMcaI4Wk8y8LxBb5ZeIshGgv++WObZxJFlX2Q4YR6G15wDLNptTLuNelkiGmQzX'
+const COINS = { // nomi, verguldan keyingi xonalar soni, birinchi narx kuni
+  BTCUSDT: ['Bitkoin', 2, '2017-08-17'], ETHUSDT: ['Ethereum', 2, '2017-08-17'], SOLUSDT: ['Solana', 2, '2020-08-11'],
+  BNBUSDT: ['BNB', 2, '2017-11-06'], XRPUSDT: ['XRP', 4, '2018-05-04'], PAXGUSDT: ['Oltin (PAXG)', 2, '2020-08-28'], EURUSDT: ['Yevro / dollar', 4, '2020-01-03'],
+}
+const TF = { '1d': DAY, '4h': 4 * HOUR, '1h': HOUR, '15m': HOUR / 4 }
+const TF_NAME = { '1d': 'Kunlik', '4h': '4 soat', '1h': '1 soat', '15m': '15 daqiqa' }
+const START = 10000, LEFT_MIN = 20
+const P = { sym: 'BTCUSDT', tf: '1d', T: null, price: 0, balance: START, pos: null, trades: [] }
+{
+  const s = store.get('mashq', null)
+  if (s && COINS[s.sym] && TF[s.tf] && Number.isFinite(s.balance) && Array.isArray(s.trades)) Object.assign(P, s)
+}
+const saveP = () => store.set('mashq', P)
+const IND = { ma1: [true, 20], ma2: [true, 50], rsi: [true, 14] }
+{ const s = store.get('indikator', {}); for (const k in IND) if (Array.isArray(s?.[k]) && Number.isInteger(s[k][1]) && s[k][1] >= 2 && s[k][1] <= 400) IND[k] = [!!s[k][0], s[k][1]] }
+let bars = [], vis = 0, seq = 0, doneLeft = true, leftBusy = false, rightJob = null
+let chart, series, marks, lines = {}, drag = null, cut = false, playing = 0, opened = false
+const firstT = () => Date.parse(COINS[P.sym][2])
+const num = (n, d = 2) => n.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d })
+const usd = n => '$' + num(Math.abs(n))
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + usd(n)
+const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : ''
+const dayText = d => `${d.getUTCFullYear()}-yil ${d.getUTCDate()}-${MONTH[d.getUTCMonth()]}`
+const stamp = (T, tf) => tf === '1d' ? dayText(new Date(T - 1)) : `${dayText(tash(T))}, ${hhmm(T)}`
+function say(text, bad, retry) {
+  $('pMsg').className = 'msg' + (bad ? ' bad' : ''); $('pMsg').replaceChildren(text || '')
+  if (retry) $('pMsg').append(el('button', { className: 'btn', type: 'button', textContent: 'Qayta urinish', onclick: retry }))
+}
+
+/* ---------- Narxlarni olish ---------- */
+async function klines(from, to, tf = P.tf) {
+  const { sym } = P, w = TF[tf], page = 1000 * w, jobs = []
+  from = Math.floor(Math.max(from, firstT()) / w) * w
+  for (let s = from; s < to; s += page) {
+    jobs.push(fetch(`${API}?symbol=${sym}&interval=${tf}&limit=1000&startTime=${s}&endTime=${Math.min(to, s + page) - 1}`, { signal: AbortSignal.timeout(20000) })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() }))
+  }
+  const now = Date.now() // hali yopilmagan sham olinmaydi
+  return (await Promise.all(jobs)).flat().map(k => ({ t: k[0], end: k[0] + w, o: +k[1], h: +k[2], l: +k[3], c: +k[4] })).filter(b => b.end <= now)
+}
+async function load() {
+  const my = ++seq, w = TF[P.tf], now = Date.now()
+  leftBusy = false; rightJob = null
+  const [from, to] = P.tf === '1d' ? [firstT(), now] : P.T ? [P.T - 2000 * w, Math.min(now, P.T + 1000 * w)] : [now - 3000 * w, now]
+  say('Narxlar yuklanmoqda…')
+  try {
+    const b = await klines(from, to)
+    if (my !== seq) return false
+    bars = b; doneLeft = from <= firstT()
+  } catch {
+    if (my === seq) say('Narxlar kelmadi. Internetni tekshiring.', true, load)
+    return false
+  }
+  chart.applyOptions({ timeScale: { timeVisible: P.tf !== '1d' } })
+  const d = COINS[P.sym][1]
+  series.applyOptions({ priceFormat: { type: 'custom', formatter: p => num(p, d), minMove: 10 ** -d } })
+  draw(); frame()
+  say(P.T ? '' : 'Qaychini bosib, grafikda kunni tanlang. O‘shandan keyingi shamlar yashirinadi.')
+  return true
+}
+async function extendLeft() {
+  if (leftBusy || doneLeft || !bars.length) return
+  leftBusy = true
+  const my = seq, to = bars[0].t, from = to - 2000 * TF[P.tf]
+  try {
+    const b = await klines(from, to)
+    if (my !== seq) return
+    if (view) view = { from: view.from + b.length, to: view.to + b.length }
+    bars = b.concat(bars); doneLeft = from <= firstT() || !b.length
+    draw()
+  } catch {} finally { if (my === seq) leftBusy = false }
+}
+function extendRight() {
+  if (rightJob) return rightJob
+  const my = seq, from = bars.at(-1).end, w = TF[P.tf]
+  if (from + w > Date.now()) return Promise.resolve()
+  rightJob = klines(from, Math.min(Date.now(), from + 1000 * w)).then(b => { if (my === seq) { bars = bars.concat(b); calc() } }).finally(() => { if (my === seq) rightJob = null })
+  return rightJob
+}
+
+/* ---------- Grafik ---------- */
+const point = b => ({ time: (b.t + (P.tf === '1d' ? 0 : TASHKENT)) / 1000, open: b.o, high: b.h, low: b.l, close: b.c })
+const closedBy = T => { let a = 0, z = bars.length; while (a < z) { const m = (a + z) >> 1; if (bars[m].end <= T) a = m + 1; else z = m } return a }
+function draw() {
+  vis = P.T && !cut ? closedBy(P.T) : bars.length
+  series.setData(bars.slice(0, vis).map(point)); calc(); drawInd(); drawMarks()
+}
+let view = null // hozir ko'rinib turgan oraliq, shamlar tartib raqamida
+function setView(from, to) { view = { from, to }; chart.timeScale().setVisibleLogicalRange(view) }
+const frame = () => setView(vis - 120, vis + 12)
+function drawMarks() {
+  const list = [], recent = P.trades.slice(-4) // eski savdolarda faqat belgi qoladi, yozuv ustma-ust tushmasin
+  for (const t of [...P.trades, ...(P.pos ? [P.pos] : [])]) {
+    if (t.sym !== P.sym) continue
+    const put = (T, m) => { const i = closedBy(T) - 1; if (i >= 0 && i < vis) list.push({ time: point(bars[i]).time, ...m }) }
+    put(t.T, t.dir > 0 ? { position: 'belowBar', shape: 'arrowUp', color: '#089981', text: t === P.pos ? 'Olish' : '' } : { position: 'aboveBar', shape: 'arrowDown', color: '#F23645', text: t === P.pos ? 'Sotish' : '' })
+    if (t.outT) put(t.outT, { position: t.dir > 0 ? 'aboveBar' : 'belowBar', shape: 'circle', color: css('--ink'), size: .7, text: recent.includes(t) ? signed(t.pl) || usd(0) : '' })
+  }
+  marks.setMarkers(list.sort((a, b) => a.time - b.time))
+  for (const k in lines) series.removePriceLine(lines[k])
+  lines = {}
+  if (!P.pos) return
+  lines.price = series.createPriceLine({ price: P.pos.price, color: css('--saffron'), lineWidth: 2, lineStyle: 2, title: 'Kirish' })
+  if (P.pos.sl) lines.sl = series.createPriceLine({ price: P.pos.sl, color: '#C62F3E', lineWidth: 2, lineStyle: 0, title: 'Stop-loss' })
+  if (P.pos.tp) lines.tp = series.createPriceLine({ price: P.pos.tp, color: '#077A68', lineWidth: 2, lineStyle: 0, title: 'Take-profit' })
+}
+
+/* ---------- Indikatorlar ----------
+   Har bir nuqta faqat o'zidan oldingi shamlardan hisoblanadi, kelajak aralashmaydi. */
+let indData = { ma1: [], ma2: [], rsi: [] }, indLine = {}
+function sma(n) { let sum = 0; return bars.map((b, i) => { sum += b.c; if (i >= n) sum -= bars[i - n].c; return i >= n - 1 ? sum / n : null }) }
+function rsi(n) { // Uaylder usuli, TradingView'dagi bilan bir xil
+  let up = 0, down = 0
+  return bars.map((b, i) => {
+    if (!i) return null
+    const d = b.c - bars[i - 1].c, u = Math.max(d, 0), w = Math.max(-d, 0)
+    if (i <= n) { up += u / n; down += w / n; if (i < n) return null } else { up = (up * (n - 1) + u) / n; down = (down * (n - 1) + w) / n }
+    return down === 0 ? (up === 0 ? 50 : 100) : 100 - 100 / (1 + up / down)
+  })
+}
+function calc() { indData = { ma1: IND.ma1[0] ? sma(IND.ma1[1]) : [], ma2: IND.ma2[0] ? sma(IND.ma2[1]) : [], rsi: IND.rsi[0] ? rsi(IND.rsi[1]) : [] } }
+function drawInd() {
+  const L = LightweightCharts, col = { ma1: css('--ma1'), ma2: css('--ma2'), rsi: css('--glaze') }
+  for (const k in IND) {
+    if (!IND[k][0]) { if (indLine[k]) { chart.removeSeries(indLine[k]); delete indLine[k] } continue }
+    if (!indLine[k]) {
+      const base = { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }
+      if (k === 'rsi') {
+        indLine.rsi = chart.addSeries(L.LineSeries, { ...base, lineWidth: 2, lastValueVisible: true, priceFormat: { type: 'custom', formatter: v => num(v, 0), tickmarksFormatter: list => list.map(() => ''), minMove: .1 }, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) }, 1)
+        for (const v of [70, 30]) indLine.rsi.createPriceLine({ price: v, color: '#8A9AA1', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' })
+        indLine.rsi.priceScale().applyOptions({ scaleMargins: { top: .06, bottom: .06 } })
+        chart.panes()[0].setStretchFactor(4); chart.panes()[1].setStretchFactor(1)
+      } else indLine[k] = chart.addSeries(L.LineSeries, { ...base, lineWidth: k === 'ma1' ? 2 : 3, autoscaleInfoProvider: () => null }, 0)
+    }
+    indLine[k].applyOptions({ color: col[k] })
+    indLine[k].setData(bars.slice(0, vis).map((b, i) => ({ time: point(b).time, value: indData[k][i] })).filter(p => p.value != null))
+  }
+  legend()
+}
+function legend(i = vis - 1) {
+  i = Math.min(i, vis - 1)
+  const d = COINS[P.sym][1], item = k => {
+    if (!IND[k][0] || i < 0) return ''
+    const v = indData[k][i], s = el('span', {}, el('i'), `${k === 'rsi' ? 'RSI' : 'MA'} ${IND[k][1]}  `, el('b', { textContent: v == null ? 'shamlar yetmaydi' : num(v, k === 'rsi' ? 1 : d) }))
+    s.firstElementChild.style.background = k === 'rsi' ? css('--glaze') : css('--' + k)
+    return s
+  }
+  $('pLegend').replaceChildren(item('ma1'), item('ma2'), item('rsi'))
+}
+function look() {
+  const m = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'], at = t => new Date(t * 1000), clock = d => d.toISOString().slice(11, 16)
+  return {
+    layout: { background: { color: css('--surface') }, textColor: css('--ink'), fontFamily: 'Onest, "Segoe UI", sans-serif' },
+    grid: { vertLines: { color: css('--track') }, horzLines: { color: css('--track') } },
+    rightPriceScale: { borderColor: css('--line') }, crosshair: { mode: 0 },
+    timeScale: { borderColor: css('--line'), tickMarkFormatter: (t, k) => { const d = at(t); return k === 0 ? '' + d.getUTCFullYear() : k === 1 ? m[d.getUTCMonth()] : k === 2 ? '' + d.getUTCDate() : clock(d) } },
+    localization: { timeFormatter: t => { const d = at(t); return dayText(d) + (P.tf === '1d' ? '' : ', ' + clock(d)) } },
+  }
+}
+async function openPractice() {
+  if (opened) return
+  opened = true; renderP(); say('Grafik yuklanmoqda…')
+  const lib = base => new Promise((ok, no) => document.head.append(el('script', { src: base + LIB, crossOrigin: 'anonymous', integrity: LIB_HASH, onload: ok, onerror: no })))
+  try { await lib('https://unpkg.com/').catch(() => lib('https://cdn.jsdelivr.net/npm/')) }
+  catch { opened = false; return say('Grafik kelmadi. Internetni tekshiring.', true, openPractice) }
+  const L = LightweightCharts
+  chart = L.createChart($('pChart'), { autoSize: true, width: $('pChart').clientWidth, height: $('pChart').clientHeight, ...look() })
+  series = chart.addSeries(L.CandlestickSeries, { upColor: '#089981', wickUpColor: '#089981', downColor: '#F23645', wickDownColor: '#F23645', borderVisible: false,
+    autoscaleInfoProvider: base => { // ochiq savdo chiziqlari ham ko'rinib tursin, juda uzog'i bundan mustasno
+      const r = base()
+      if (r && P.pos) for (const v of [P.pos.price, P.pos.sl, P.pos.tp]) if (v && Math.abs(v / P.price - 1) < .2) { r.priceRange.minValue = Math.min(r.priceRange.minValue, v); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, v) }
+      return r
+    } })
+  marks = L.createSeriesMarkers(series, [])
+  chart.timeScale().subscribeVisibleLogicalRangeChange(r => { view = r; if (r && r.from < 150) extendLeft() })
+  chart.subscribeCrosshairMove(p => {
+    legend(p.point && p.logical != null ? Math.max(0, Math.round(p.logical)) : undefined)
+    const v = $('pVeil'), i = pick(p)
+    v.hidden = i < 0; if (i < 0) return
+    const ts = chart.timeScale(), x = ts.logicalToCoordinate(i), next = ts.logicalToCoordinate(i + 1)
+    v.style.left = (x + next) / 2 + 'px'
+    v.firstElementChild.style.top = p.point.y - 9 + 'px'; v.lastElementChild.textContent = stamp(bars[i].end, P.tf)
+  })
+  chart.subscribeClick(p => { const i = pick(p); if (i >= 0) cutAt(i) })
+  chart.applyOptions({ handleScroll: SCROLL }); dragLines(); await load(); renderP()
+}
+const pick = p => cut && p.point && p.logical != null && bars.length ? Math.max(0, Math.min(bars.length - 1, Math.round(p.logical))) : -1
+
+/* ---------- Qaychi va shamlarni ochish ---------- */
+function free() { // ochiq savdo bilan vaqtda sakrab bo'lmaydi
+  if (!P.pos) return true
+  say('Avval ochiq savdoni yoping.', true); return false
+}
+function setCut(on) {
+  cut = on; $('pVeil').hidden = true
+  chart.applyOptions({ crosshair: { vertLine: { visible: !on, labelVisible: !on } } }) // o'rniga qaychi chizig'i turadi
+  $('pCut').setAttribute('aria-pressed', on); $('pCut').lastElementChild.textContent = on ? 'Bekor qilish' : 'Qaychi'
+}
+function toggleCut() {
+  if (!bars.length || (!cut && !free())) return
+  stop(); setCut(!cut)
+  const r = view; draw(); if (r) setView(r.from, r.to)
+  say(cut ? 'Grafikda kerakli shamni bosing. Undan keyingi shamlar yashirinadi.' : ''); renderP()
+}
+function cutAt(i) {
+  if (i < LEFT_MIN) return say('Juda boshi. Biroz o‘ngroqdan tanlang.', true)
+  if (i >= bars.length - 1) return say('Bu oxirgi sham. Chaproqdan tanlang.', true)
+  setCut(false); P.T = bars[i].end; P.price = bars[i].c
+  draw(); frame(); say(''); renderP(); saveP()
+}
+async function goTo(T) {
+  if (!chart || !free()) return
+  stop(); setCut(false); P.T = T
+  if (!(await load())) return renderP()
+  if (vis < LEFT_MIN) { P.T = null; draw(); frame(); say('Bu kungacha narxlar kam. Keyinroq sanani tanlang.', true) }
+  else { P.T = bars[vis - 1].end; P.price = bars[vis - 1].c }
+  renderP(); saveP()
+}
+let stepping = false
+async function step() {
+  if (!P.T || cut || stepping) return true
+  stepping = true
+  const my = seq
+  try {
+    if (vis >= bars.length) await extendRight()
+    if (my !== seq) return false
+    if (vis >= bars.length) { say('Bugungi kunga yetib keldingiz, ochiladigan sham qolmadi.'); return false }
+    const b = bars[vis], pos = P.pos
+    let out = null
+    if (pos && (pos.sl || pos.tp)) {
+      const partial = b.t < P.T // shamning bir qismi savdo ochilishidan oldin o'tgan
+      if (!partial) out = hit([b], pos)
+      if ((partial || out?.both) && P.tf !== '15m') { // qaysi biri oldin tekkanini 15 daqiqalik shamlardan bilamiz
+        const fine = await klines(P.T, b.end, '15m')
+        if (my !== seq || P.pos !== pos) return false
+        if (fine.length) out = hit(fine, pos)
+      }
+    }
+    const follow = view && vis - 1 <= view.to; vis++
+    P.T = b.end; P.price = b.c; series.update(point(b))
+    for (const k in indLine) if (indData[k][vis - 1] != null) indLine[k].update({ time: point(b).time, value: indData[k][vis - 1] })
+    legend()
+    if (follow && vis + 4 > view.to) { const k = vis + 4 - view.to; setView(view.from + k, view.to + k) } // oxirgi sham ko'rinib tursin
+    if (bars.length - vis < 200) extendRight().catch(() => {})
+    if (out) {
+      endDeal(out.price, out.why); stop()
+      const pl = P.trades.at(-1).pl
+      say(`${WHY[out.why]} ishladi: ${signed(pl) || usd(0)}`, pl < 0)
+    } else if (P.pos && P.balance + profit() <= 0) { endDeal(P.price); say('Zarar hisobdagi pulga yetdi, savdo o‘zi yopildi.', true) }
+    renderP(); saveP()
+    return true
+  } catch { say('Keyingi narxlar kelmadi. Internetni tekshirib, yana bosing.', true); return false }
+  finally { stepping = false }
+}
+function stop() { playing = 0; $('pPlay').textContent = 'Avtomatik'; $('pPlay').setAttribute('aria-pressed', 'false') }
+async function play() {
+  if (playing) return stop()
+  const me = playing = Date.now()
+  $('pPlay').textContent = 'To‘xtatish'; $('pPlay').setAttribute('aria-pressed', 'true')
+  while (playing === me) { if (!(await step())) { if (playing === me) stop(); break } await new Promise(r => setTimeout(r, +$('pSpeed').value)) }
+}
+
+/* ---------- O'yin puliga savdo ---------- */
+const cents = n => Math.round(n * 100) / 100
+const WHY = { sl: 'Stop-loss', tp: 'Take-profit' }
+const profit = (at = P.price) => P.pos ? cents(P.pos.sum * (at / P.pos.price - 1) * P.pos.dir) : 0
+const roundTo = v => +v.toFixed(COINS[P.sym][1])
+/* Shamlar ketma-ket ko'riladi. Bitta shamda ikkalasiga ham tegsa, ehtiyot uchun stop-loss hisoblanadi.
+   Sham chegaradan o'tib ochilsa, savdo ochilish narxida yopiladi. */
+function hit(list, { dir, sl, tp }) {
+  for (const b of list) {
+    if (sl && dir * (b.o - sl) <= 0) return { price: b.o, why: 'sl' }
+    if (tp && dir * (b.o - tp) >= 0) return { price: b.o, why: 'tp' }
+    const s = sl && dir * ((dir > 0 ? b.l : b.h) - sl) <= 0, t = tp && dir * ((dir > 0 ? b.h : b.l) - tp) >= 0
+    if (s) return { price: sl, why: 'sl', both: !!t }
+    if (t) return { price: tp, why: 'tp' }
+  }
+  return null
+}
+function percent(id) { // bo'sh = yo'q, xato = NaN
+  const raw = $(id).value.trim(); if (!raw && !$(id).validity.badInput) return 0
+  const v = +raw; return v >= .05 && v <= 99 ? v : NaN
+}
+function plan() {
+  const sum = +$('pSum').value, sl = percent('pSlPct'), tp = percent('pTpPct'), parts = []
+  if (sl) parts.push(`Stop-loss ishlasa ${signed(-cents(sum * sl / 100))}`)
+  if (tp) parts.push(`take-profit ishlasa ${signed(cents(sum * tp / 100))}`)
+  return sum > 0 && parts.length ? parts.join(', ').replace(/^t/, 'T') + '.' : 'Savdo oxirgi ochilgan sham narxida ochiladi.'
+}
+function setLevel(k, v) {
+  if (!P.pos || stepping) return
+  const side = k === 'sl' ? -P.pos.dir : P.pos.dir
+  if (v != null && !(v > 0 && side * (v - P.price) > 0)) say(`${WHY[k]} hozirgi narxdan ${side > 0 ? 'baland' : 'past'} bo‘lishi kerak.`, true)
+  else { P.pos[k] = v == null ? null : roundTo(v); say(''); saveP() }
+  drawMarks(); renderP()
+}
+function openDeal(dir) {
+  if (stepping) return
+  const sum = +$('pSum').value
+  if (!(sum >= 1 && sum <= P.balance)) return say(P.balance < 1 ? 'O‘yin puli tugadi. «Qaytadan» tugmasini bosing.' : `Summa $1 dan ${usd(P.balance)} gacha bo‘lsin.`, true)
+  const a = percent('pSlPct'), b = percent('pTpPct')
+  if (Number.isNaN(a) || Number.isNaN(b)) return say('Stop-loss va take-profit 0,05 dan 99 gacha foiz bo‘lsin yoki bo‘sh tursin.', true)
+  P.pos = { sym: P.sym, tf: P.tf, dir, sum, price: P.price, T: P.T, sl: a ? roundTo(P.price * (1 - dir * a / 100)) : null, tp: b ? roundTo(P.price * (1 + dir * b / 100)) : null, note: $('pNote').value.trim() }
+  $('pNote').value = ''
+  store.set('chegara', [$('pSlPct').value, $('pTpPct').value])
+  say(''); drawMarks(); renderP(); saveP()
+}
+function closeDeal() { if (!stepping) endDeal(P.price) }
+function endDeal(price, why) {
+  if (!P.pos) return
+  const pl = Math.max(profit(price), -P.balance)
+  P.balance = cents(P.balance + pl)
+  P.trades.push({ ...P.pos, why, out: price, outT: P.T, outTf: P.tf, pl }); P.pos = null
+  say(''); drawMarks(); renderP(); renderStats(); saveP()
+}
+function renderP() {
+  const on = !!P.T && !cut, d = COINS[P.sym][1], pl = profit(), all = cents(P.balance + pl - START)
+  $('pSym').value = P.sym
+  for (const b of $('pTf').children) b.setAttribute('aria-pressed', b.value === P.tf)
+  $('pDate').min = new Date(firstT() + LEFT_MIN * DAY).toISOString().slice(0, 10); $('pDate').max = new Date(Date.now() - 2 * DAY).toISOString().slice(0, 10)
+  for (const id of ['pStep', 'pPlay', 'pExit', 'pBuy', 'pSell']) $(id).disabled = !on
+  $('pWhen').textContent = on ? stamp(P.T, P.tf) + ' · ' + num(P.price, d) : ''
+  $('pMoney').textContent = usd(P.balance + pl)
+  $('pTotal').textContent = `Boshidan beri ${signed(all)} (${signed(all).startsWith('−') ? '−' : ''}${num(Math.abs(all) / START * 100)}%)`; $('pTotal').className = tone(all)
+  $('pNew').hidden = !!P.pos; $('pOpen').hidden = !P.pos
+  $('pHint').textContent = on ? plan() : 'Savdo qilish uchun avval qaychi bilan kunni tanlang.'
+  if (P.pos) {
+    if (document.activeElement !== $('pNoteOpen')) $('pNoteOpen').value = P.pos.note || ''
+    $('pPos').textContent = `${P.pos.dir > 0 ? 'Olish' : 'Sotish'}, ${usd(P.pos.sum)}. Kirish narxi ${num(P.pos.price, d)}`
+    $('pPl').textContent = signed(pl) || '$0,00'; $('pPl').className = 'big ' + tone(pl)
+    for (const [k, inp, res] of [['sl', 'pSl', 'pSlRes'], ['tp', 'pTp', 'pTpRes']]) {
+      const v = P.pos[k], p = v ? profit(v) : 0
+      if (document.activeElement !== $(inp)) $(inp).value = v ? v.toFixed(d) : ''
+      $(res).textContent = v ? signed(p) || usd(0) : 'yo‘q'; $(res).className = tone(p)
+    }
+  }
+  const n = P.trades.length, good = P.trades.filter(t => t.pl > 0).length
+  $('pStat').textContent = n ? `Savdolar: ${n} ta, ${good} tasi foydali` : 'Yopilgan savdolar shu yerda chiqadi'
+  if (!P.trades.some(t => t.pl < 0)) onlyLoss = false
+  $('pLoss').hidden = !P.trades.some(t => t.pl < 0); $('pLoss').setAttribute('aria-pressed', onlyLoss)
+  if (listKey !== n + '|' + onlyLoss) renderTrades()
+}
+
+/* ---------- Savdolar ro'yxati va izohlar ---------- */
+let listKey = '', onlyLoss = false, editing = null // editing: { t, text }, avtomatik ochish paytida ham yozganingiz yo'qolmaydi
+function renderTrades() {
+  listKey = P.trades.length + '|' + onlyLoss
+  if (editing && !P.trades.includes(editing.t)) editing = null
+  const typing = document.activeElement?.id === 'pEdit' && [document.activeElement.selectionStart, document.activeElement.selectionEnd]
+  const list = [...P.trades].reverse().filter(t => !onlyLoss || t.pl < 0)
+  $('pList').replaceChildren(...list.map(t => {
+    const c = COINS[t.sym], li = el('li', {}, el('span', { textContent: `${c[0]}, ${t.dir > 0 ? 'olish' : 'sotish'} ${usd(t.sum)}` }), el('b', { className: tone(t.pl), textContent: signed(t.pl) }),
+      el('small', { textContent: `${num(t.price, c[1])} → ${num(t.out, c[1])}${t.why ? ', ' + WHY[t.why].toLowerCase() : ''}` }), el('small', { textContent: `${stamp(t.T, t.tf)} → ${stamp(t.outT, t.outTf)}` }))
+    if (editing?.t === t) {
+      const area = el('textarea', { className: 'field', id: 'pEdit', rows: 2, maxLength: 300, value: editing.text, placeholder: 'Nega kirdingiz? Nima xato bo‘ldi?' }); area.setAttribute('aria-label', 'Savdo izohi')
+      const done = save => { if (save) { t.note = editing.text.trim(); saveP() } editing = null; renderTrades() }
+      area.oninput = () => { editing.text = area.value }
+      area.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); done(true) } else if (e.key === 'Escape') done(false) }
+      li.append(el('form', { onsubmit: e => { e.preventDefault(); done(true) } }, area, el('div', { className: 'set' }, el('button', { className: 'btn main', textContent: 'Saqlash' }), el('button', { className: 'btn', type: 'button', textContent: 'Bekor qilish', onclick: () => done(false) }))))
+    } else {
+      if (t.note) li.append(el('p', { textContent: t.note }))
+      li.append(el('button', { className: 'edit1', type: 'button', textContent: t.note ? 'Izohni o‘zgartirish' : 'Izoh yozish', onclick: () => { editing = { t, text: t.note || '' }; renderTrades(); $('pEdit').focus() } }))
+    }
+    return li
+  }))
+  if (typing && $('pEdit')) { $('pEdit').focus({ preventScroll: true }); $('pEdit').setSelectionRange(...typing) }
+}
+$('pLoss').onclick = () => { onlyLoss = !onlyLoss; renderP() }
+$('pNoteOpen').oninput = e => { if (P.pos) { P.pos.note = e.target.value; saveP() } }
+
+for (const [k, c] of Object.entries(COINS)) $('pSym').append(el('option', { value: k, textContent: c[0] }))
+for (const k in TF) $('pTf').append(el('button', { className: 'btn', type: 'button', value: k, textContent: TF_NAME[k], onclick: async () => { if (k === P.tf || !chart) return; stop(); setCut(false); P.tf = k; renderP(); await load(); renderP(); saveP() } }))
+$('pSym').onchange = async e => {
+  if (!chart || !free()) { e.target.value = P.sym; return }
+  stop(); setCut(false); P.sym = e.target.value
+  if (P.T) return goTo(P.T)
+  await load(); renderP(); saveP()
+}
+$('pCut').onclick = toggleCut
+$('pStep').onclick = () => step()
+$('pPlay').onclick = play
+$('pExit').onclick = async () => { if (!free()) return; stop(); P.T = null; await load(); renderP(); saveP() }
+$('pRandom').onclick = () => { const a = firstT() + 150 * DAY, z = Date.now() - 150 * DAY; goTo(Math.floor((a + Math.random() * (z - a)) / DAY) * DAY) }
+$('pGo').onsubmit = e => { e.preventDefault(); goTo(Date.parse($('pDate').value) + DAY - (P.tf === '1d' ? 0 : TASHKENT)) }
+$('pBuy').onclick = () => openDeal(1)
+$('pSell').onclick = () => openDeal(-1)
+$('pClose').onclick = closeDeal
+$('pReset').onclick = () => {
+  const old = { balance: P.balance, pos: P.pos, trades: P.trades }
+  const put = o => { Object.assign(P, o); if (chart) drawMarks(); listKey = ''; renderP(); renderStats(); saveP() }
+  put({ balance: START, pos: null, trades: [] }); toast('Hisob yana ' + usd(START) + ' bo‘ldi', () => put(old))
+}
+for (const [i, id] of ['pSlPct', 'pTpPct'].entries()) $(id).value = store.get('chegara', ['', ''])[i] || ''
+for (const id of ['pSum', 'pSlPct', 'pTpPct']) $(id).oninput = () => { if (P.T && !cut) $('pHint').textContent = plan() }
+for (const [k, id] of [['sl', 'pSl'], ['tp', 'pTp']]) {
+  $(id).onchange = e => { const raw = e.target.value.trim(); e.target.blur(); setLevel(k, raw ? +raw : null) }
+}
+
+/* ---------- Chiziqni grafikda surish ----------
+   Telefonda grafik ustida tik surish sahifani aylantiradi, aks holda odam grafikda qolib ketadi. */
+const SCROLL = { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: !matchMedia('(pointer:coarse)').matches }
+function dragLines() {
+  const box = $('pChart').parentElement
+  const near = e => {
+    if (!P.pos || cut || stepping) return null
+    const r = box.getBoundingClientRect(), y = e.clientY - r.top, reach = e.pointerType === 'touch' ? 16 : 7
+    if (e.clientX - r.left > chart.timeScale().width()) return null
+    return ['sl', 'tp'].filter(k => P.pos[k]).map(k => [k, Math.abs(series.priceToCoordinate(P.pos[k]) - y)]).filter(x => x[1] <= reach).sort((a, b) => a[1] - b[1])[0]?.[0] || null
+  }
+  const price = e => roundTo(series.coordinateToPrice(e.clientY - box.getBoundingClientRect().top))
+  box.addEventListener('pointerdown', e => {
+    const k = e.button === 0 && near(e); if (!k) return
+    stop(); drag = { k, v: P.pos[k] }; chart.applyOptions({ handleScroll: false, handleScale: false }); box.setPointerCapture(e.pointerId)
+  }, true)
+  box.addEventListener('pointermove', e => {
+    if (!drag) return box.classList.toggle('grab', !!near(e))
+    drag.v = price(e); lines[drag.k]?.applyOptions({ price: drag.v })
+  }, true)
+  const end = e => {
+    if (!drag) return
+    const { k, v } = drag; drag = null
+    chart.applyOptions({ handleScroll: SCROLL, handleScale: true }); box.classList.remove('grab')
+    if (e.type === 'pointerup') setLevel(k, v); else drawMarks()
+  }
+  box.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1 && near({ clientX: t.clientX, clientY: t.clientY, pointerType: 'touch' })) e.preventDefault() }, { capture: true, passive: false })
+  box.addEventListener('pointerup', end, true); box.addEventListener('pointercancel', end, true)
+}
+
+/* ---------- Indikator sozlamasi ---------- */
+for (const k in IND) {
+  const on = $('i_' + k), n = $('n_' + k)
+  on.checked = IND[k][0]; n.value = IND[k][1]
+  const apply = () => {
+    const v = +n.value
+    if (!Number.isInteger(v) || v < 2 || v > 400) { n.value = IND[k][1]; return say('Uzunlik 2 dan 400 gacha butun son bo‘lsin.', true) }
+    IND[k] = [on.checked, v]; store.set('indikator', IND); if (chart && bars.length) { calc(); drawInd() }
+  }
+  on.onchange = apply; n.onchange = apply
+}
+
+/* ---------- Natijalar tahlili ---------- */
+function summary(trades) {
+  const win = trades.filter(t => t.pl > 0), loss = trades.filter(t => t.pl < 0), add = l => cents(l.reduce((s, t) => s + t.pl, 0))
+  let bal = START, top = START, fall = 0, fallPct = 0, run = 0, worst = 0
+  const path = [START]
+  for (const t of trades) {
+    bal = cents(bal + t.pl); path.push(bal); top = Math.max(top, bal)
+    fall = Math.max(fall, cents(top - bal)); fallPct = Math.max(fallPct, (top - bal) / top * 100)
+    run = t.pl < 0 ? run + 1 : 0; worst = Math.max(worst, run)
+  }
+  const gain = add(win), lost = -add(loss)
+  return { n: trades.length, wins: win.length, net: cents(bal - START), gain, lost, avgWin: win.length ? gain / win.length : 0, avgLoss: loss.length ? lost / loss.length : 0,
+    ratio: lost ? gain / lost : null, fall, fallPct, worst, path, sl: trades.filter(t => t.why === 'sl').length, tp: trades.filter(t => t.why === 'tp').length }
+}
+function renderStats() {
+  const s = summary(P.trades), box = $('rBody')
+  $('rEmpty').hidden = s.n > 0; box.hidden = !s.n
+  if (!s.n) return
+  const row = (name, val, cls = '', note = '') => el('div', {}, el('dt', { textContent: name }), el('dd', {}, el('b', { className: cls, textContent: val }), note ? el('small', { textContent: note }) : ''))
+  $('rList').replaceChildren(
+    row('Jami natija', signed(s.net) || usd(0), tone(s.net), num(s.net / START * 100, 2).replace('-', '−') + '%'),
+    row('Foydali savdolar', num(s.wins / s.n * 100, 0) + '%', '', `${s.n} tadan ${s.wins} tasi`),
+    row('Bitta savdoda o‘rtacha', signed(cents(s.net / s.n)) || usd(0), tone(s.net)),
+    row('O‘rtacha foyda', s.avgWin ? '+' + usd(s.avgWin) : 'hali yo‘q', s.avgWin ? 'up' : ''),
+    row('O‘rtacha zarar', s.avgLoss ? '−' + usd(s.avgLoss) : 'hali yo‘q', s.avgLoss ? 'down' : ''),
+    row('Har $1 zararga foyda', s.ratio == null ? 'hali zarar yo‘q' : usd(s.ratio), '', s.ratio == null ? '' : s.ratio > 1 ? '$1 dan ko‘p, foydada' : s.ratio === 1 ? 'teng' : '$1 dan kam, zararda'),
+    row('Eng katta pasayish', s.fall ? '−' + usd(s.fall) : usd(0), s.fall ? 'down' : '', `hisob eng yuqori joyidan ${num(s.fallPct, 1)}% tushgan`),
+    row('Ketma-ket zarar', s.worst + ' ta', '', 'eng uzun qatori'),
+    row('O‘zi yopilganlari', s.sl + s.tp + ' ta', '', `stop-loss ${s.sl}, take-profit ${s.tp}`))
+  $('rNote').textContent = s.n < 30 ? `Hozircha ${s.n} ta savdo. Bu strategiya haqida xulosa qilishga kam, odatda kamida 30 ta kerak bo‘ladi.` : 'Mashqdagi natija haqiqiy savdoda takrorlanishini kafolatlamaydi.'
+  curve(s.path)
+}
+function curve(path) {
+  const box = $('rCurve'), W = box.clientWidth, H = 240, L = 74, R = 14, T = 14, B = 26
+  if (!W) return
+  const ns = (t, a, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; return e }
+  let lo = Math.min(...path), hi = Math.max(...path); const pad = Math.max((hi - lo) * .12, 10); lo -= pad; hi += pad
+  const x = i => L + i / (path.length - 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B)
+  const svg = ns('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `Hisob ${usd(path[0])} dan ${usd(path.at(-1))} ga o‘zgardi, ${path.length - 1} ta savdoda` })
+  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)), gap = [1, 2, 5, 10].map(k => k * mag).find(g => g >= raw)
+  for (let v = Math.ceil(lo / gap) * gap; v <= hi; v += gap) {
+    svg.append(ns('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }), ns('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, '$' + num(v, gap < 1 ? 2 : 0)))
+  }
+  svg.append(ns('line', { x1: L, x2: W - R, y1: y(START), y2: y(START), class: 'base' }))
+  const n = path.length - 1, every = Math.max(1, Math.ceil(n / 10))
+  for (let i = every; i <= n; i += every) svg.append(ns('text', { x: x(i), y: H - 6, 'text-anchor': 'middle' }, i))
+  const cross = ns('line', { y1: T, y2: H - B, class: 'cross', visibility: 'hidden' }), dot = ns('circle', { r: 5, class: 'dot', cx: x(n), cy: y(path[n]) })
+  svg.append(cross, ns('path', { d: path.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(''), class: 'line' }), dot)
+  const tip = el('div', { className: 'tip', hidden: true })
+  const focus = i => {
+    const t = P.trades[i - 1]
+    cross.setAttribute('visibility', 'visible'); cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(path[i]))
+    tip.replaceChildren(el('b', { textContent: usd(path[i]) }), el('span', { textContent: t ? `${i}-savdo: ${signed(t.pl) || usd(0)}` : 'Boshlanishi' }), t ? el('span', { textContent: `${COINS[t.sym][0]}, ${t.dir > 0 ? 'olish' : 'sotish'}` }) : '')
+    tip.hidden = false; const left = Math.min(Math.max(x(i) - tip.offsetWidth / 2, 0), W - tip.offsetWidth); tip.style.left = left + 'px'; tip.style.top = Math.max(0, y(path[i]) > H / 2 ? y(path[i]) - tip.offsetHeight - 14 : y(path[i]) + 14) + 'px'
+  }
+  const leave = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('cx', x(n)); dot.setAttribute('cy', y(path[n])) }
+  let at = n
+  box.onpointermove = e => { at = Math.max(0, Math.min(n, Math.round((e.clientX - box.getBoundingClientRect().left - L) / (W - L - R) * n))); focus(at) }
+  box.onpointerleave = leave; box.onblur = leave; box.onfocus = () => { if (box.matches(':focus-visible')) focus(at = n) }
+  box.onkeydown = e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); at = Math.max(0, Math.min(n, at + k)); focus(at) }
+  box.replaceChildren(svg, tip)
+}
+new ResizeObserver(() => { if (P.trades.length) curve(summary(P.trades).path) }).observe($('rCurve'))
+
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' || $('mashq').hidden || e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return
+  e.preventDefault(); step()
+})
+
+/* ---------- Bo'limlar ---------- */
+let marketDrawn = false
+function show(view) {
+  const m = view === 'mashq'
+  $('mashq').hidden = !m; $('bozor').hidden = m
+  $('tabMashq').setAttribute('aria-pressed', m); $('tabBozor').setAttribute('aria-pressed', !m)
+  if (m) { openPractice(); renderStats() }
+  else { stop(); tick(); if (!marketDrawn) { marketDrawn = true; drawList(); drawChart(); drawNews(); drawEvents() } }
+}
+$('tabMashq').onclick = () => { history.replaceState(null, '', '#/mashq'); show('mashq') }
+$('tabBozor').onclick = () => { history.replaceState(null, '', '#/bozor'); show('bozor') }
+addEventListener('hashchange', () => show(location.hash === '#/mashq' ? 'mashq' : 'bozor'))
+
+/* ================= MARKAZIY BANK KURSI =================
+   cbu.uz har kuni bitta rasmiy kurs beradi. Oxirgisi saqlanadi, internet yo'q paytda ham hisoblagich ishlaydi. */
+const CBU = 'https://cbu.uz/uz/arkhiv-kursov-valyut/json/'
+const MONEY = { USD: 'Dollar', EUR: 'Yevro', RUB: 'Rubl', CNY: 'Yuan', KZT: 'Tenge', GBP: 'Funt', TRY: 'Turk lirasi', KRW: 'Koreya voni', AED: 'Dirham' }
+let rates = store.get('kurs', null), rateBad = false, calcSide = 'kA'
+if (!(rates?.list?.USD?.[0] > 0 && /^\d\d\.\d\d\.\d{4}$/.test(rates.date))) rates = null
+/* "1 206 488,5", "1206488.5" va "1,206,488" ham tushuniladi */
+function parseNum(text) {
+  let s = text.replace(/[\s\u00a0\u202f$]/g, '')
+  for (const c of [',', '.']) if (s.split(c).length > 2) s = s.split(c).join('')
+  if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace('.', '') : s.replace(',', '')
+  s = s.replace(',', '.')
+  return /^(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN
+}
+async function loadRates() {
+  try {
+    const r = await fetch(CBU, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('HTTP ' + r.status)
+    const list = {}; let date = ''
+    for (const x of await r.json()) if (MONEY[x.Ccy] && +x.Rate > 0) { list[x.Ccy] = [+x.Rate / (+x.Nominal || 1), +x.Diff / (+x.Nominal || 1) || 0]; if (x.Ccy === 'USD') date = x.Date }
+    if (!list.USD || !/^\d\d\.\d\d\.\d{4}$/.test(date)) throw new Error('kurs yo‘q')
+    rates = { date, list }; rateBad = false; store.set('kurs', rates)
+  } catch { rateBad = true }
+  drawRates()
+}
+function drawRates() {
+  const d = $('kDate'), day = rates && `${+rates.date.slice(0, 2)}-${MONTH[+rates.date.slice(3, 5) - 1]}`
+  d.className = rateBad ? 'bad' : ''
+  d.textContent = !rates ? (rateBad ? 'Kurs kelmadi.' : 'Yuklanmoqda…') : rateBad ? `Yangilanmadi, bu ${day} kursi.` : `${day}, 1 birligi so‘mda`
+  if (rateBad) d.append(el('button', { type: 'button', textContent: 'Qayta urinish', onclick: loadRates }))
+  if (!rates) return
+  $('kList').replaceChildren(...['USD', 'EUR', 'RUB'].filter(c => rates.list[c]).map(c => {
+    const [v, diff] = rates.list[c]
+    return el('li', {}, el('small', { textContent: MONEY[c] }), el('b', { textContent: num(v) }), el('span', { className: tone(diff), title: 'Oldingi kursga nisbatan', textContent: diff ? (diff > 0 ? '+' : '−') + num(Math.abs(diff)) : 'o‘zgarmadi' }))
+  }))
+  const cur = $('kCur').value || store.get('valyuta', 'USD')
+  $('kCur').replaceChildren(...Object.keys(MONEY).filter(c => rates.list[c]).map(c => el('option', { value: c, textContent: MONEY[c] })))
+  $('kCur').value = rates.list[cur] ? cur : 'USD'
+  calcMoney()
+}
+function calcMoney() {
+  const from = $(calcSide), to = $(calcSide === 'kA' ? 'kB' : 'kA'), v = parseNum(from.value), rate = rates?.list[$('kCur').value]?.[0]
+  from.setAttribute('aria-invalid', from.value.trim() !== '' && Number.isNaN(v)); to.removeAttribute('aria-invalid')
+  const res = calcSide === 'kA' ? v * rate : v / rate
+  to.value = Number.isNaN(v) || !rate ? '' : num(res, calcSide === 'kA' && res >= 1000 ? 0 : 2)
+}
+for (const id of ['kA', 'kB']) {
+  $(id).oninput = () => { calcSide = id; calcMoney() }
+  $(id).onfocus = e => e.target.select()
+}
+$('kCur').onchange = () => { store.set('valyuta', $('kCur').value); calcMoney() }
+$('kCalc').onsubmit = e => e.preventDefault()
+drawRates(); loadRates(); setInterval(loadRates, HOUR); addEventListener('online', loadRates)
+
+/* ================= NARX SIGNALI =================
+   Har 10 soniyada bir daqiqalik shamlar o'qiladi. Shamning eng baland va eng past narxi tekshiriladi,
+   shuning uchun ikki tekshiruv orasida tegib qaytgan narx ham o'tkazib yuborilmaydi.
+   made: signal qo'yilgan daqiqa. O'sha daqiqaning o'zida faqat oxirgi narx hisobga olinadi. */
+const MIN = 6e4, SIG_MAX = 20
+const goodAlerts = a => Array.isArray(a) ? a.filter(x => x && COINS[x.sym] && x.price > 0 && Math.abs(x.dir) === 1 && Number.isFinite(x.made) && Number.isFinite(x.seen)).slice(0, SIG_MAX) : []
+let alerts = goodAlerts(store.get('signal', [])), live = {}, polling = false, audio, ringOut, pageTitle = document.title
+const saveSig = () => store.set('signal', alerts)
+const sigPrice = (sym, v) => '$' + num(v, COINS[sym][1])
+const waiting = () => alerts.filter(a => !a.hit)
+
+async function sigBars(sym, tf, from, to) {
+  const w = tf === '1m' ? MIN : HOUR, out = []
+  for (let s = from; ;) {
+    const r = await fetch(`${API}?symbol=${sym}&interval=${tf}&limit=1000&startTime=${s}${to ? '&endTime=' + (to - 1) : ''}`, { signal: AbortSignal.timeout(15000) })
+    if (!r.ok) throw new Error('HTTP ' + r.status)
+    const page = await r.json()
+    out.push(...page.map(k => ({ t: k[0], w, h: +k[2], l: +k[3], c: +k[4] })))
+    if (page.length < 1000) return out
+    s = page.at(-1)[0] + w
+  }
+}
+async function lastBar(sym) {
+  const r = await fetch(`${API}?symbol=${sym}&interval=1m&limit=1`, { signal: AbortSignal.timeout(15000) })
+  if (!r.ok) throw new Error('HTTP ' + r.status)
+  const k = (await r.json())[0]
+  live[sym] = { price: +k[4], at: Date.now() }
+  return { t: k[0], c: +k[4] }
+}
+function reached(a, list) {
+  for (const b of list) {
+    if (b.t < a.seen) continue
+    const v = b.t > a.made ? (a.dir > 0 ? b.h : b.l) : b.c
+    if (a.dir * (v - a.price) >= 0) return { t: b.t, w: b.w }
+  }
+  return null
+}
+async function checkSym(sym) {
+  const mine = waiting().filter(a => a.sym === sym)
+  if (!mine.length) return void await lastBar(sym)
+  const from = Math.min(...mine.map(a => a.seen))
+  let list
+  if (Date.now() - from < 900 * MIN) list = await sigBars(sym, '1m', from)
+  else { // sahifa uzoq yopiq turgan: soat boshigacha daqiqalik, keyin soatlik shamlar
+    const next = (Math.floor(from / HOUR) + 1) * HOUR
+    list = [...await sigBars(sym, '1m', from, next), ...await sigBars(sym, '1h', next)]
+  }
+  if (!list.length) throw new Error('sham yo‘q')
+  live[sym] = { price: list.at(-1).c, at: Date.now() }
+  for (const a of waiting()) if (a.sym === sym) { a.hit = reached(a, list); if (!a.hit) a.seen = Math.max(a.seen, list.at(-1).t) }
+}
+async function poll() {
+  if (polling) return
+  const syms = new Set(waiting().map(a => a.sym)); if ($('sMenu').open) syms.add($('sSym').value)
+  if (!syms.size) return
+  polling = true
+  const before = new Set(alerts.filter(a => a.hit).map(a => a.id))
+  await Promise.allSettled([...syms].map(checkSym))
+  polling = false
+  if (waiting().length || alerts.some(a => a.hit && !before.has(a.id))) saveSig()
+  const fresh = alerts.filter(a => a.hit && !before.has(a.id))
+  if (fresh.length) ring(fresh)
+  renderSig()
+}
+function hitText({ t, w }) {
+  const day = dayNo(t) === dayNo(Date.now()) ? '' : `${tash(t).getUTCDate()}-${MONTH[tash(t).getUTCMonth()]}, `
+  return w === HOUR ? `${day}${hhmm(t)} va ${hhmm(t + w)} orasida` : `${day}${hhmm(t)} da`
+}
+
+/* Ovoz: uch notali qo'ng'iroq, "To'xtatish" bosilguncha ko'pi bilan 1 daqiqa */
+function chime(times) {
+  audio ??= new AudioContext(); audio.resume().catch(() => {})
+  const out = audio.createGain(), t0 = audio.currentTime + .05
+  out.gain.value = .55; out.connect(audio.destination)
+  for (let i = 0; i < times; i++) for (const [n, f] of [880, 1108.73, 1318.51].entries()) {
+    const at = t0 + i * 2 + n * .17, o = audio.createOscillator(), g = audio.createGain()
+    o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.6, at + .012); g.gain.exponentialRampToValueAtTime(.001, at + .85)
+    o.connect(g).connect(out); o.start(at); o.stop(at + .9)
+  }
+  return out
+}
+function ring(list) {
+  $('sHits').append(...list.map(a => el('li', {}, `${COINS[a.sym][0]} ${sigPrice(a.sym, a.price)} ga yetdi`, el('small', { textContent: hitText(a.hit) }))))
+  $('sAlarm').hidden = false; document.title = `● ${COINS[list[0].sym][0]} ${sigPrice(list[0].sym, list[0].price)}`
+  ringOut?.disconnect(); ringOut = chime(30)
+}
+/* Birinchi bosishgacha brauzer ovozni ushlab turadi. Telefonda ovoz faqat bosish paytida yoqiladi, shuning uchun oldindan tayyorlanadi */
+for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => {
+  if (!ringOut && !waiting().length) return
+  audio ??= new AudioContext()
+  if (audio.state !== 'running') audio.resume().catch(() => {})
+}, true)
+$('sStop').onclick = () => { ringOut?.disconnect(); ringOut = null; $('sAlarm').hidden = true; $('sHits').replaceChildren(); document.title = pageTitle }
+
+function renderSig(force) {
+  const wait = waiting(), sym = $('sSym').value, now = live[sym]
+  const stale = wait.some(a => !(Date.now() - live[a.sym]?.at < 90000)) && performance.now() > 20000
+  const mute = wait.length > 0 && navigator.userActivation?.hasBeenActive === false
+  $('sBtn').textContent = !wait.length ? 'Signal' : stale ? 'Signal: narx kelmayapti' : mute ? 'Signal: ovoz uchun bosing' : `Signal: ${wait.length} ta`
+  $('sBtn').classList.toggle('warn', stale || mute)
+  $('sNow').textContent = now ? `Hozir ${sigPrice(sym, now.price)}.${sym === 'PAXGUSDT' ? ' Bu PAXG narxi, oltindan 1% gacha farq qilishi mumkin.' : ''}` : 'Hozirgi narx yuklanmoqda…'
+  if (!force && $('sList').contains(document.activeElement)) return
+  $('sList').replaceChildren(...alerts.map(a => {
+    const name = COINS[a.sym][0], cur = live[a.sym]
+    const x = el('button', { type: 'button', textContent: '×', title: 'Signalni o‘chirish', onclick: () => {
+      const i = alerts.indexOf(a); if (i < 0) return
+      alerts.splice(i, 1); saveSig(); renderSig(true)
+      toast(name + ' signali o‘chirildi', () => { alerts.splice(i, 0, a); saveSig(); renderSig(true) })
+    } })
+    x.setAttribute('aria-label', `${name} ${sigPrice(a.sym, a.price)}: signalni o‘chirish`)
+    return el('li', {}, el('div', {}, el('b', { textContent: name }), `${sigPrice(a.sym, a.price)} gacha ${a.dir > 0 ? 'ko‘tarilsa' : 'tushsa'}`, el('br'),
+      el('small', { textContent: a.hit ? 'Yetdi: ' + hitText(a.hit) : cur ? `Yana ${num(Math.abs(a.price / cur.price - 1) * 100)}% qoldi` : 'Kutilmoqda' })), x)
+  }))
+}
+$('sForm').onsubmit = async e => {
+  e.preventDefault()
+  const sym = $('sSym').value, d = COINS[sym][1], price = +parseNum($('sPrice').value).toFixed(d), fail = t => { $('sErr').textContent = t }
+  fail('')
+  if (!(price > 0)) return fail('Narxni raqam bilan yozing, masalan 50000.')
+  if (alerts.length >= SIG_MAX) return fail(`Ko‘pi bilan ${SIG_MAX} ta signal turadi. Keraksizini o‘chiring.`)
+  const btn = e.submitter || $('sForm').querySelector('button'); btn.disabled = true
+  let bar; try { bar = await lastBar(sym) } catch { return fail('Hozirgi narx kelmadi. Internetni tekshirib, qayta bosing.') } finally { btn.disabled = false }
+  if (price === bar.c) return fail('Narx hozir shu joyda turibdi. Boshqa narx yozing.')
+  if (price > bar.c * 10 || price < bar.c / 10) return fail(`Bu narx juda uzoq. Hozir ${sigPrice(sym, bar.c)}.`)
+  const dir = price > bar.c ? 1 : -1
+  if (alerts.some(a => !a.hit && a.sym === sym && a.price === price)) return fail('Bunday signal bor.')
+  alerts.push({ id: `${Date.now()}${Math.random()}`, sym, price, dir, made: bar.t, seen: bar.t, hit: null })
+  saveSig(); $('sPrice').value = ''; renderSig(true)
+}
+$('sSym').append(...Object.entries(COINS).map(([s, c]) => el('option', { value: s, textContent: c[0] })))
+$('sSym').onchange = () => { $('sErr').textContent = ''; renderSig(); poll() }
+$('sMenu').ontoggle = () => { renderSig(); if ($('sMenu').open) poll() }
+$('sTest').onclick = () => { if (!ringOut) chime(1) }
+addEventListener('storage', e => { if (e.key === 'bozor.signal') { alerts = goodAlerts(store.get('signal', [])); renderSig() } })
+addEventListener('online', poll); addEventListener('visibilitychange', () => { if (!document.hidden) poll() })
+setInterval(() => { if (waiting().length || $('sMenu').open) poll().then(() => renderSig()) }, 10000)
+renderSig(); poll()
+
+/* ---------- Ochiladigan oynalar ---------- */
+const menus = [...document.querySelectorAll('details.menu')]
+addEventListener('pointerdown', e => { for (const m of menus) if (!m.contains(e.target)) m.open = false })
+addEventListener('blur', () => { if (document.activeElement?.tagName === 'IFRAME') for (const m of menus) m.open = false })
+addEventListener('keydown', e => { if (e.key === 'Escape') for (const m of menus) if (m.open) { m.open = false; m.firstElementChild.focus() } })
+
+label(); tick(); setInterval(tick, 5000)
+show(location.hash === '#/mashq' ? 'mashq' : 'bozor')
+</script>
+</body>
+</html>
