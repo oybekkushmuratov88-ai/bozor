@@ -218,6 +218,40 @@
   @media (max-width:760px) { header { flex-wrap:wrap; gap:12px } .sig { position:static } .sig > div { left:0; right:0; width:auto } .rates { padding-inline:14px } .rhead { flex-basis:100% } .rates form { flex-wrap:wrap; width:100% } .rates .field, .rates #kB { flex:1 1 110px; width:auto } .rates #kB { flex-basis:150px } }
   @media (pointer:coarse) { input, select, textarea, .field { font-size:16px !important } .btn, .field { min-height:42px } .trades li > .edit1 { min-height:40px } .thead .btn { min-height:40px } }
 
+  /* ---------- Skaner va vaqt mashinasi ---------- */
+  #skaner { display:grid; gap:18px }
+  .zhead { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:0 16px 6px }
+  .zhead .set { flex-wrap:wrap }
+  .zwrap { overflow-x:auto; padding:0 16px 14px }
+  .zt { width:100%; border-collapse:separate; border-spacing:0 6px; table-layout:fixed; min-width:600px }
+  .zt th { font-weight:600; text-align:left; font-size:14px; color:var(--muted); padding:0 6px }
+  .zt tbody th { color:var(--ink); font-size:15px; width:150px }
+  .zt td { padding:0 3px }
+  .zt td button { width:100%; min-height:50px; border:1px solid var(--line); border-radius:8px; background:none; padding:4px 8px; text-align:left; line-height:1.25 }
+  .zt td button b { display:block; font-weight:500 }
+  .zt td button small { font-size:12.5px; color:var(--muted) }
+  .zt td button:hover { border-color:var(--glaze) }
+  .zt td .fresh { border-color:transparent; color:#fff } .zt td .fresh b { font-weight:600 } .zt td .fresh small { color:#fff }
+  .zt td .fresh.buy { background:#077A68 } .zt td .fresh.sell { background:#C62F3E }
+  .zt td .none { display:block; min-height:50px; padding:15px 9px; color:var(--muted); font-size:13px }
+  .machine { display:grid; grid-template-columns:300px minmax(0,1fr); gap:28px; padding:4px 16px 18px }
+  .machine form { display:grid; gap:10px; align-content:start }
+  .machine form label { display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .machine form .field { width:166px } .machine form input.field { text-align:right }
+  .machine form .main { min-height:44px }
+  .vbig { font-size:20px; font-weight:600; line-height:1.3; margin-bottom:12px; text-wrap:balance }
+  .vrow { margin-bottom:12px } .vrow > small { color:var(--muted); font-size:13px }
+  .vbar { display:flex; gap:2px; height:32px; margin-top:3px }
+  .vbar i { font-style:normal; min-width:3px; border-radius:4px; color:#fff; font-size:13.5px; font-weight:600; line-height:32px; padding-left:8px; overflow:hidden; white-space:nowrap; font-variant-numeric:tabular-nums }
+  .vbar .t { background:#077A68 } .vbar .s { background:#C62F3E } .vbar .n { background:#5F7680 } .vbar .tiny { padding:0 }
+  .vkey { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; color:var(--muted); margin-bottom:16px }
+  .vkey i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px }
+  .vkey .t { background:#077A68 } .vkey .s { background:#C62F3E } .vkey .n { background:#5F7680 }
+  .vsay { margin-top:14px; padding:10px 14px; background:var(--track); border-radius:8px }
+  .vsay p + p { margin-top:6px }
+  @media (max-width:960px) { .machine { grid-template-columns:minmax(0,1fr); gap:18px } .machine form .field { width:min(200px, 55%) } }
+  @media (max-width:640px) { .zwrap { padding-inline:10px } .zt { min-width:0 } .zt tbody th { font-size:13px; padding:0 2px } .zt th:first-child { width:70px } .zt td { padding:0 1px } .zt td button { padding:4px 5px } .zt td button b { font-size:13px } .zt td button small { font-size:11px } .zt td .none { padding:15px 5px } .zt thead th { font-size:12.5px; padding:0 4px } }
+
   @media (max-width:960px) {
     .practice { grid-template-columns:minmax(0,1fr) }
     .practice > .panel + .panel { height:auto }
@@ -249,7 +283,7 @@
   <header>
     <div class="clock" id="clock">00:00</div>
     <div class="when"><h1>Mening bozorim</h1><p id="date"></p></div>
-    <nav class="set" aria-label="Bo‘limlar"><button class="btn" id="tabBozor" type="button">Bozor</button><button class="btn" id="tabMashq" type="button">Mashq</button></nav>
+    <nav class="set" aria-label="Bo‘limlar"><button class="btn" id="tabBozor" type="button">Bozor</button><button class="btn" id="tabMashq" type="button">Mashq</button><button class="btn" id="tabSkaner" type="button">Skaner</button></nav>
     <details class="menu sig" id="sMenu"><summary class="btn" id="sBtn">Signal</summary><div>
       <form id="sForm" autocomplete="off">
         <label>Nima <select class="field" id="sSym"></select></label>
@@ -368,6 +402,34 @@
     </div>
   </section>
   <footer style="margin-top:18px;color:var(--muted);font-size:13px;max-width:85ch">Pul haqiqiy emas. Eski narxlar Binance birjasidan olinadi. Oltin o‘rnida PAXG narxi turadi: u bir untsiya oltinga bog‘langan, lekin oltindan biroz farq qilishi mumkin. Yevro USDT’ga nisbatan olingan. Bitta sham ichida stop-loss ham, take-profit ham tegsa, qaysi biri oldin bo‘lgani 15 daqiqalik shamlardan aniqlanadi, unda ham bilinmasa stop-loss hisoblanadi. Birja haqi hisobga olinmaydi, shuning uchun haqiqiy savdoda natija pastroq bo‘ladi.</footer>
+</div>
+<div id="skaner" hidden>
+  <section class="panel" aria-label="Skaner">
+    <div class="bar"><h2>Skaner</h2><button class="btn" id="zGo" type="button">Yangilash</button></div>
+    <div class="zhead"><div class="set" id="zRules" role="group" aria-label="Qaysi qoida qidiriladi"></div></div>
+    <p class="note" id="zNote" style="padding:0 16px 4px"></p>
+    <p class="msg" id="zMsg" role="status"></p>
+    <div class="zwrap"><table class="zt"><thead><tr id="zHead"></tr></thead><tbody id="zBody"></tbody></table></div>
+  </section>
+  <section class="panel" id="vPanel" aria-label="Vaqt mashinasi">
+    <div class="bar"><h2>Vaqt mashinasi</h2></div>
+    <p class="note" style="padding:0 16px 12px">Shu shartlar bilan o‘tmishda har safar kirilganida, qaysi biri oldin ishlagan bo‘lardi: take-profitmi yoki stop-loss?</p>
+    <div class="machine">
+      <form id="vForm" autocomplete="off">
+        <label>Nima <select class="field" id="vSym"></select></label>
+        <label>Sham <select class="field" id="vTf"></select></label>
+        <label>Yo‘nalish <select class="field" id="vDir"><option value="1">Olish</option><option value="-1">Sotish</option></select></label>
+        <label>Qachon kiriladi <select class="field" id="vRule"></select></label>
+        <label>Stop-loss, % <input class="field" id="vSl" inputmode="decimal"></label>
+        <label>Take-profit, % <input class="field" id="vTp" inputmode="decimal"></label>
+        <label>Ko‘pi bilan kutish <select class="field" id="vWait"></select></label>
+        <button class="btn main" id="vGo">Hisoblash</button>
+        <p class="serr" id="vErr" role="alert"></p>
+      </form>
+      <div><p class="msg" id="vMsg" role="status" style="padding:0;min-height:0"></p><div id="vOut" hidden></div></div>
+    </div>
+  </section>
+  <footer style="color:var(--muted);font-size:13px;max-width:85ch;margin:0">Bu maslahat emas: qoida bajarilganini va o‘tmishda nima bo‘lganini ko‘rsatadi, keyin nima bo‘lishini bilmaydi. Narxlar Binance birjasidan, oltin o‘rnida PAXG, yevro USDT’ga nisbatan. Kirish narxi sham yopilgan narx. Bitta sham ichida ikkalasi ham tegsa, stop-loss hisoblanadi. Birja haqi savdoga 0,2% (kirishda 0,1%, chiqishda 0,1%).</footer>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qaychi" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 12 12M20 4 8.1 15.9M14.8 14.8 20 20"/></symbol></svg>
 </div>
@@ -568,6 +630,7 @@ const COINS = { // nomi, verguldan keyingi xonalar soni, birinchi narx kuni
   BNBUSDT: ['BNB', 2, '2017-11-06'], XRPUSDT: ['XRP', 4, '2018-05-04'], PAXGUSDT: ['Oltin (PAXG)', 2, '2020-08-28'], EURUSDT: ['Yevro / dollar', 4, '2020-01-03'],
 }
 const TF = { '1d': DAY, '4h': 4 * HOUR, '1h': HOUR, '15m': HOUR / 4 }
+const WIDTH = { ...TF, '5m': HOUR / 12 }
 const TF_NAME = { '1d': 'Kunlik', '4h': '4 soat', '1h': '1 soat', '15m': '15 daqiqa' }
 const START = 10000, LEFT_MIN = 20
 const P = { sym: 'BTCUSDT', tf: '1d', T: null, price: 0, balance: START, pos: null, trades: [] }
@@ -580,7 +643,7 @@ const IND = { ma1: [true, 20], ma2: [true, 50], rsi: [true, 14] }
 { const s = store.get('indikator', {}); for (const k in IND) if (Array.isArray(s?.[k]) && Number.isInteger(s[k][1]) && s[k][1] >= 2 && s[k][1] <= 400) IND[k] = [!!s[k][0], s[k][1]] }
 let bars = [], vis = 0, seq = 0, doneLeft = true, leftBusy = false, rightJob = null
 let chart, series, marks, lines = {}, drag = null, cut = false, playing = 0, opened = false
-const firstT = () => Date.parse(COINS[P.sym][2])
+const firstT = (sym = P.sym) => Date.parse(COINS[sym][2])
 const num = (n, d = 2) => n.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d })
 const usd = n => '$' + num(Math.abs(n))
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + usd(n)
@@ -593,9 +656,9 @@ function say(text, bad, retry) {
 }
 
 /* ---------- Narxlarni olish ---------- */
-async function klines(from, to, tf = P.tf) {
-  const { sym } = P, w = TF[tf], page = 1000 * w, jobs = []
-  from = Math.floor(Math.max(from, firstT()) / w) * w
+async function klines(from, to, tf = P.tf, sym = P.sym) {
+  const w = WIDTH[tf], page = 1000 * w, jobs = []
+  from = Math.floor(Math.max(from, firstT(sym)) / w) * w
   for (let s = from; s < to; s += page) {
     jobs.push(fetch(`${API}?symbol=${sym}&interval=${tf}&limit=1000&startTime=${s}&endTime=${Math.min(to, s + page) - 1}`, { signal: AbortSignal.timeout(20000) })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() }))
@@ -673,12 +736,12 @@ function drawMarks() {
 /* ---------- Indikatorlar ----------
    Har bir nuqta faqat o'zidan oldingi shamlardan hisoblanadi, kelajak aralashmaydi. */
 let indData = { ma1: [], ma2: [], rsi: [] }, indLine = {}
-function sma(n) { let sum = 0; return bars.map((b, i) => { sum += b.c; if (i >= n) sum -= bars[i - n].c; return i >= n - 1 ? sum / n : null }) }
-function rsi(n) { // Uaylder usuli, TradingView'dagi bilan bir xil
+function sma(n, list = bars) { let sum = 0; return list.map((b, i) => { sum += b.c; if (i >= n) sum -= list[i - n].c; return i >= n - 1 ? sum / n : null }) }
+function rsi(n, list = bars) { // Uaylder usuli, TradingView'dagi bilan bir xil
   let up = 0, down = 0
-  return bars.map((b, i) => {
+  return list.map((b, i) => {
     if (!i) return null
-    const d = b.c - bars[i - 1].c, u = Math.max(d, 0), w = Math.max(-d, 0)
+    const d = b.c - list[i - 1].c, u = Math.max(d, 0), w = Math.max(-d, 0)
     if (i <= n) { up += u / n; down += w / n; if (i < n) return null } else { up = (up * (n - 1) + u) / n; down = (down * (n - 1) + w) / n }
     return down === 0 ? (up === 0 ? 50 : 100) : 100 - 100 / (1 + up / down)
   })
@@ -832,13 +895,15 @@ const profit = (at = P.price) => P.pos ? cents(P.pos.sum * (at / P.pos.price - 1
 const roundTo = v => +v.toFixed(COINS[P.sym][1])
 /* Shamlar ketma-ket ko'riladi. Bitta shamda ikkalasiga ham tegsa, ehtiyot uchun stop-loss hisoblanadi.
    Sham chegaradan o'tib ochilsa, savdo ochilish narxida yopiladi. */
-function hit(list, { dir, sl, tp }) {
-  for (const b of list) {
-    if (sl && dir * (b.o - sl) <= 0) return { price: b.o, why: 'sl' }
-    if (tp && dir * (b.o - tp) >= 0) return { price: b.o, why: 'tp' }
+const hit = (list, pos) => walk(list, 0, Infinity, pos)
+function walk(list, i, until, { dir, sl, tp }) {
+  for (; i < list.length && list[i].t < until; i++) {
+    const b = list[i], end = b.end
+    if (sl && dir * (b.o - sl) <= 0) return { price: b.o, why: 'sl', end }
+    if (tp && dir * (b.o - tp) >= 0) return { price: b.o, why: 'tp', end }
     const s = sl && dir * ((dir > 0 ? b.l : b.h) - sl) <= 0, t = tp && dir * ((dir > 0 ? b.h : b.l) - tp) >= 0
-    if (s) return { price: sl, why: 'sl', both: !!t }
-    if (t) return { price: tp, why: 'tp' }
+    if (s) return { price: sl, why: 'sl', both: !!t, end }
+    if (t) return { price: tp, why: 'tp', end }
   }
   return null
 }
@@ -1075,15 +1140,17 @@ addEventListener('keydown', e => {
 /* ---------- Bo'limlar ---------- */
 let marketDrawn = false
 function show(view) {
-  const m = view === 'mashq'
-  $('mashq').hidden = !m; $('bozor').hidden = m
-  $('tabMashq').setAttribute('aria-pressed', m); $('tabBozor').setAttribute('aria-pressed', !m)
-  if (m) { openPractice(); renderStats() }
-  else { stop(); tick(); if (!marketDrawn) { marketDrawn = true; drawList(); drawChart(); drawNews(); drawEvents() } }
+  for (const [id, tab] of [['bozor', 'tabBozor'], ['mashq', 'tabMashq'], ['skaner', 'tabSkaner']]) { $(id).hidden = id !== view; $(tab).setAttribute('aria-pressed', id === view) }
+  if (view !== 'mashq') stop()
+  if (view === 'mashq') { openPractice(); renderStats() }
+  else if (view === 'skaner') openScan()
+  else { tick(); if (!marketDrawn) { marketDrawn = true; drawList(); drawChart(); drawNews(); drawEvents() } }
 }
 $('tabMashq').onclick = () => { history.replaceState(null, '', '#/mashq'); show('mashq') }
 $('tabBozor').onclick = () => { history.replaceState(null, '', '#/bozor'); show('bozor') }
-addEventListener('hashchange', () => show(location.hash === '#/mashq' ? 'mashq' : 'bozor'))
+$('tabSkaner').onclick = () => { history.replaceState(null, '', '#/skaner'); show('skaner') }
+const viewOf = () => ({ '#/mashq': 'mashq', '#/skaner': 'skaner' })[location.hash] || 'bozor'
+addEventListener('hashchange', () => show(viewOf()))
 
 /* ================= MARKAZIY BANK KURSI =================
    cbu.uz har kuni bitta rasmiy kurs beradi. Oxirgisi saqlanadi, internet yo'q paytda ham hisoblagich ishlaydi. */
@@ -1276,6 +1343,196 @@ addEventListener('online', poll); addEventListener('visibilitychange', () => { i
 setInterval(() => { if (waiting().length || $('sMenu').open) poll().then(() => renderSig()) }, 10000)
 renderSig(); poll()
 
+/* ================= SKANER VA VAQT MASHINASI =================
+   Skaner: tanlangan qoida qaysi bozorda yaqinda bajarilganini topadi.
+   Vaqt mashinasi: o'sha shart bilan o'tmishda kirilgan har bir holatni oxirigacha yurgizib ko'radi.
+   Ikkalasi ham faqat yopilgan shamlarga qaraydi. */
+const LOOK = 20, FRESH = 2, FEE = .2 // oraliq necha shamdan, necha sham oldingacha "yangi", birja haqi foizda
+const maPair = () => [IND.ma1[1], IND.ma2[1]].sort((a, b) => a - b)
+const RULES = {
+  ma: { name: 'MA kesishuvi', note: () => { const [a, b] = maPair(); return a === b ? 'Ikkala MA bir xil uzunlikda, shuning uchun kesishmaydi.' : `Qisqa MA ${a} uzun MA ${b} ni pastdan yuqoriga kesib o‘tsa «Olish», yuqoridan pastga kessa «Sotish».` },
+    find(list) {
+      const [n, m] = maPair(), a = sma(n, list), b = sma(m, list)
+      return list.map((_, i) => i && b[i - 1] != null ? (a[i - 1] <= b[i - 1] && a[i] > b[i] ? 1 : a[i - 1] >= b[i - 1] && a[i] < b[i] ? -1 : 0) : 0)
+    } },
+  rsi: { name: 'RSI qaytishi', note: () => `RSI ${IND.rsi[1]} 30 dan pastga tushib, qaytib chiqsa «Olish». 70 dan oshib, qaytib tushsa «Sotish».`,
+    find(list) { const r = rsi(IND.rsi[1], list); return list.map((_, i) => i && r[i - 1] != null ? (r[i - 1] < 30 && r[i] >= 30 ? 1 : r[i - 1] > 70 && r[i] <= 70 ? -1 : 0) : 0) } },
+  chiqish: { name: 'Oraliqdan chiqish', note: () => `Sham oxirgi ${LOOK} ta shamning eng baland narxidan yuqorida yopilsa «Olish», eng pastidan pastda yopilsa «Sotish».`,
+    find(list) {
+      const out = list.map((b, i) => {
+        if (i < LOOK) return 0
+        let hi = -Infinity, lo = Infinity
+        for (let k = i - LOOK; k < i; k++) { hi = Math.max(hi, list[k].h); lo = Math.min(lo, list[k].l) }
+        return b.c > hi ? 1 : b.c < lo ? -1 : 0
+      })
+      return out.map((d, i) => d && d === out[i - 1] ? 0 : d) // ketma-ket shamlarda faqat birinchisi sanaladi
+    } },
+}
+
+/* ---------- Skaner ---------- */
+let zRule = RULES[store.get('skaner', 'ma')] ? store.get('skaner', 'ma') : 'ma', zData = null, zAt = 0, zBusy = false
+const TFS = Object.keys(TF).reverse()
+async function scan() {
+  if (zBusy) return
+  zBusy = true; $('zGo').disabled = true
+  if (!zData) { $('zMsg').className = 'msg'; $('zMsg').textContent = 'Narxlar yuklanmoqda…' }
+  const need = Math.max(maPair()[1] + 120, IND.rsi[1] * 10 + 120), now = Date.now(), next = {}
+  const jobs = Object.keys(COINS).flatMap(sym => TFS.map(tf => klines(now - need * TF[tf], now, tf, sym).then(list => { next[sym + tf] = list })))
+  const bad = (await Promise.allSettled(jobs)).filter(r => r.status === 'rejected').length
+  zBusy = false; $('zGo').disabled = false
+  if (bad === jobs.length) { $('zMsg').className = 'msg bad'; $('zMsg').textContent = zData ? `Yangilanmadi. Bu ${hhmm(zAt)} dagi holat.` : 'Narxlar kelmadi. Internetni tekshirib, «Yangilash»ni bosing.'; return }
+  zData = next; zAt = now; drawScan(bad)
+}
+const ago = n => n === 0 ? 'oxirgi sham' : n + ' sham oldin'
+function lastSignal(list, rule) {
+  const s = RULES[rule].find(list)
+  for (let i = s.length - 1; i >= 0; i--) if (s[i]) return { dir: s[i], age: s.length - 1 - i }
+  return null
+}
+function drawScan(bad = 0) {
+  for (const b of $('zRules').children) b.setAttribute('aria-pressed', b.value === zRule)
+  $('zNote').textContent = RULES[zRule].note() + (zRule === 'chiqish' ? '' : ' Raqamlar Mashq bo‘limidagi «Indikatorlar»da o‘zgaradi.')
+  if (!zData) return
+  let fresh = 0
+  $('zBody').replaceChildren(...Object.entries(COINS).map(([sym, c]) => el('tr', {}, el('th', { scope: 'row', textContent: c[0] }), ...TFS.map(tf => {
+    const list = zData[sym + tf], s = list?.length ? lastSignal(list, zRule) : null
+    if (!s) return el('td', {}, el('span', { className: 'none', textContent: list?.length ? 'yo‘q' : 'kelmadi' }))
+    const on = s.age <= FRESH; fresh += on
+    const word = s.dir > 0 ? 'Olish' : 'Sotish', b = el('button', { type: 'button', className: on ? 'fresh ' + (s.dir > 0 ? 'buy' : 'sell') : '', title: 'Vaqt mashinasida ko‘rish', onclick: () => fromScan(sym, tf, s.dir) }, el('b', { textContent: word }), el('small', { textContent: ago(s.age) }))
+    b.setAttribute('aria-label', `${c[0]}, ${TF_NAME[tf]}: ${word}, ${ago(s.age)}. Vaqt mashinasida ko‘rish`)
+    return el('td', {}, b)
+  }))))
+  $('zMsg').className = 'msg' + (bad ? ' bad' : '')
+  $('zMsg').textContent = `${fresh ? `Yangi signal: ${fresh} ta, rangli kataklar.` : 'Hozir yangi signal yo‘q.'} Oxirgi tekshiruv ${hhmm(zAt)} da.${bad ? ` ${bad} ta katakka narx kelmadi.` : ''}`
+}
+function fromScan(sym, tf, dir) {
+  $('vSym').value = sym; $('vTf').value = tf; $('vDir').value = dir; $('vRule').value = zRule
+  $('vPanel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); runMachine()
+}
+$('zHead').append(el('th', { scope: 'col', textContent: '' }), ...TFS.map(tf => el('th', { scope: 'col', textContent: TF_NAME[tf] })))
+for (const k in RULES) $('zRules').append(el('button', { className: 'btn', type: 'button', value: k, textContent: RULES[k].name, onclick: () => { zRule = k; store.set('skaner', k); drawScan() } }))
+$('zGo').onclick = scan
+// Yangi 15 daqiqalik sham yopilganda jadval o'zi yangilanadi (sahifa ko'rinib turgan bo'lsa)
+setInterval(() => { if (!$('skaner').hidden && !document.hidden && zAt && Math.floor((Date.now() - 4000) / TF['15m']) > Math.floor((zAt - 4000) / TF['15m'])) scan() }, 10000)
+
+/* ---------- Vaqt mashinasi ----------
+   Savdo maydaroq shamlarda yurgiziladi (kunlik uchun 4 soatlik va hokazo), shunda qaysi chegara oldin tekkani aniqroq bo'ladi. */
+const FINE = { '1d': ['4h', 0], '4h': ['1h', 3 * 365 * DAY], '1h': ['15m', 365 * DAY], '15m': ['5m', 120 * DAY] }
+const WAITS = { 1: '1 kun', 7: '1 hafta', 30: '1 oy', 90: '3 oy' }
+const hist = {}
+async function pastBars(sym, tf, tell) {
+  const key = sym + tf, [small, span] = FINE[tf], w = WIDTH[small], now = Date.now(), h = hist[key] ?? { fine: [] }
+  const from = h.fine.length ? h.fine.at(-1).end : span ? now - span : firstT(sym), part = 8000 * w
+  if (from + w <= now) {
+    const add = []
+    for (let s = from; s < now; s += part) { tell(Math.round((s - from) / (now - from) * 100)); add.push(...await klines(s, Math.min(now, s + part), small, sym)) }
+    h.fine = h.fine.concat(add.filter(b => b.t >= from - w && b.t > (h.fine.at(-1)?.t ?? -1))); hist[key] = h
+    h.big = group(h.fine, TF[tf])
+  }
+  return h
+}
+function group(list, w) { // mayda shamlardan yirigini yig'adi, oxirgi yopilmagani tashlanadi
+  const out = []
+  for (const b of list) {
+    const t = Math.floor(b.t / w) * w, g = out.at(-1)
+    if (g?.t === t) { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c } else out.push({ t, end: t + w, o: b.o, h: b.h, l: b.l, c: b.c })
+  }
+  if (out.length && list.at(-1).end < out.at(-1).end) out.pop()
+  if (out.length && out[0].t < list[0].t) out.shift() // birinchisi yarimta bo'lishi mumkin
+  return out
+}
+/* entries: kirish vaqtlari o'sib borishi kerak */
+function replay(fine, entries, { dir, sl, tp, wait }) {
+  const r = { n: 0, tp: 0, sl: 0, none: 0, both: 0, sum: 0, sq: 0, open: 0 }, times = [], last = fine.at(-1).end
+  let j = 0
+  for (const e of entries) {
+    while (j < fine.length && fine[j].t < e.end) j++
+    const until = e.end + wait, out = walk(fine, j, until, { dir, sl: e.c * (1 - dir * sl / 100), tp: e.c * (1 + dir * tp / 100) })
+    if (!out && until > last) { r.open++; continue } // hali tugamagan, sanalmaydi
+    let price = out?.price
+    if (out) { r[out.why]++; if (out.both) r.both++; times.push(out.end - e.end) }
+    else { let k = j; while (k < fine.length && fine[k].t < until) k++; price = k > j ? fine[k - 1].c : e.c; r.none++ }
+    const got = dir * (price / e.c - 1) * 100
+    r.n++; r.sum += got; r.sq += got * got
+  }
+  r.avg = r.n ? r.sum / r.n : 0; r.net = r.avg - FEE
+  r.half = times.sort((a, b) => a - b)[times.length >> 1] ?? null
+  // Tasodif chegarasi. Ustma-ust tushgan savdolar mustaqil emas, shuning uchun soni kamaytirib olinadi
+  const free = r.n ? Math.max(1, Math.min(r.n, (last - entries[0].end) / (r.half ?? wait))) : 1
+  r.luck = r.n > 1 ? 2 * Math.sqrt(Math.max(0, r.sq / r.n - r.avg ** 2) / free) : Infinity
+  return r
+}
+const share = (k, n) => num(k / n * 100, 0) + '%'
+const long = ms => ms < 90 * MIN ? Math.max(5, Math.round(ms / MIN)) + ' daqiqa' : ms < 2 * DAY ? Math.round(ms / HOUR) + ' soat' : Math.round(ms / DAY) + ' kun'
+function readMachine() {
+  const f = { sym: $('vSym').value, tf: $('vTf').value, dir: +$('vDir').value, rule: $('vRule').value, sl: parseNum($('vSl').value), tp: parseNum($('vTp').value), wait: +$('vWait').value }
+  for (const [k, id] of [['sl', 'vSl'], ['tp', 'vTp']]) $(id).setAttribute('aria-invalid', !(f[k] >= .1 && f[k] <= 90))
+  return f
+}
+let vSeq = 0
+async function runMachine() {
+  const f = readMachine(), my = ++vSeq
+  $('vErr').textContent = ''
+  if (!(f.sl >= .1 && f.sl <= 90 && f.tp >= .1 && f.tp <= 90)) { $('vErr').textContent = 'Stop-loss va take-profit 0,1 dan 90 gacha foiz bo‘lsin.'; $('vMsg').textContent = ''; $('vOut').hidden = true; return }
+  store.set('mashina', f); $('vOut').hidden = true; $('vMsg').className = 'msg'; $('vMsg').textContent = 'Eski narxlar yuklanmoqda…'
+  try {
+    const h = await pastBars(f.sym, f.tf, p => { if (my === vSeq) $('vMsg').textContent = `Eski narxlar yuklanmoqda… ${p}%` })
+    if (my !== vSeq) return
+    const opt = { ...f, wait: f.wait * DAY }, all = replay(h.fine, h.big, opt)
+    let mine = all
+    if (f.rule) { const s = RULES[f.rule].find(h.big); mine = replay(h.fine, h.big.filter((_, i) => s[i] === f.dir), opt) }
+    $('vMsg').textContent = ''; drawMachine(f, mine, all, h)
+    const bar = await lastBar(f.sym).catch(() => null)
+    if (bar && my === vSeq) { const d = COINS[f.sym][1], put = (k, v) => num(bar.c * (1 + f.dir * k * v / 100), d); $('vNow').textContent = `Hozirgi narx ${num(bar.c, d)}. Shu narxdan kirilsa, stop-loss ${put(-1, f.sl)} da, take-profit ${put(1, f.tp)} da turadi.` }
+  } catch { if (my === vSeq) { $('vMsg').className = 'msg bad'; $('vMsg').textContent = 'Eski narxlar kelmadi. Internetni tekshirib, «Hisoblash»ni qayta bosing.' } }
+}
+function drawMachine(f, r, all, h) {
+  const box = $('vOut'), what = f.dir > 0 ? 'olish' : 'sotish', where = `${COINS[f.sym][0]}, ${f.tf === '1d' ? 'kunlik' : TF_NAME[f.tf] + 'lik'} sham, ${what}`
+  box.hidden = false
+  const since = `${dayText(tash(h.big[0].t))}dan beri`
+  if (!r.n) { box.replaceChildren(el('p', { className: 'vbig', textContent: 'O‘tmishda bunday holat topilmadi.' }), el('p', { className: 'note', textContent: `${where}. ${since} tekshirildi.` })); return }
+  const bar = (name, x) => {
+    const b = el('div', { className: 'vbar', role: 'img' })
+    b.setAttribute('aria-label', `take-profit ${share(x.tp, x.n)}, stop-loss ${share(x.sl, x.n)}, hech biri ${share(x.none, x.n)}`)
+    for (const [k, c] of [['tp', 't'], ['sl', 's'], ['none', 'n']]) if (x[k]) { const p = x[k] / x.n * 100; b.append(el('i', { className: c + (p < 9 ? ' tiny' : ''), textContent: p < 9 ? '' : share(x[k], x.n), style: `flex:${p} 1 0` })) }
+    return el('div', { className: 'vrow' }, el('small', { textContent: `${name}, ${num(x.n, 0)} ta holat` }), b)
+  }
+  const key = (c, t) => el('span', {}, el('i', { className: c }), t)
+  const row = (name, val, cls = '', note = '') => el('div', {}, el('dt', { textContent: name }), el('dd', {}, el('b', { className: cls, textContent: val }), note ? el('small', { textContent: note }) : ''))
+  const need = (f.sl + FEE) / (f.sl + f.tp) * 100, got = r.tp + r.sl ? r.tp / (r.tp + r.sl) * 100 : 0, money = v => signed(cents(v * 10)) || usd(0)
+  const say = []
+  if (f.rule) {
+    const gap = r.net - all.net, sure = r.n >= 30 && Math.abs(r.tp / r.n - all.tp / all.n) > 2 * Math.sqrt(all.tp / all.n * (1 - all.tp / all.n) / r.n)
+    say.push(!sure ? 'Qoida bilan kirish va istalgan paytda kirish orasidagi farq kichik yoki holatlar kam. Bu tasodif bo‘lishi mumkin.' : gap > 0 ? 'O‘tmishda qoida bilan kirish istalgan paytda kirishdan yaxshiroq natija bergan.' : 'O‘tmishda qoida bilan kirish istalgan paytda kirishdan yomonroq natija bergan.')
+  }
+  say.push(!cents(r.net * 10) ? 'Birja haqi chegirilgach, bu shart o‘tmishda o‘rtacha na foyda, na zarar bergan.' : r.net > 0 && r.net <= r.luck ? 'Birja haqi chegirilgandan keyin o‘rtacha natija musbat, lekin juda kichik. Bu shunchaki omad bo‘lishi ham mumkin.' : r.net > 0 ? `Birja haqi chegirilgandan keyin ham o‘rtacha natija musbat. Bu faqat shu davrga tegishli${f.dir > 0 ? ', narx umuman o‘sgan davrda «Olish» o‘zi ham foydali ko‘rinadi' : ''}.` : 'Birja haqi chegirilgach, bu shart o‘tmishda o‘rtacha zarar bergan.')
+  if (r.n < 30) say.push(`Holatlar kam: ${r.n} ta. Xulosa qilishga odatda kamida 30 ta kerak.`)
+  if (r.both / r.n > .05) say.push(`${share(r.both, r.n)} holatda ikkalasi bitta sham ichida tekkan va stop-loss deb sanalgan. Stop-loss bilan take-profit bu shamga juda yaqin, kichikroq shamni tanlang.`)
+  box.replaceChildren(
+    el('p', { className: 'vbig', textContent: `Har 100 ta holatdan ${num(r.tp / r.n * 100, 0)} tasida take-profit, ${num(r.sl / r.n * 100, 0)} tasida stop-loss oldin ishlagan` }),
+    bar(f.rule ? `«${RULES[f.rule].name}» qoidasi bilan` : 'Istalgan paytda', r), f.rule ? bar('Taqqoslash uchun: istalgan paytda', all) : '',
+    el('p', { className: 'vkey' }, key('t', 'Take-profit oldin'), key('s', 'Stop-loss oldin'), r.none || all.none ? key('n', `${WAITS[f.wait]} ichida hech biri`) : ''),
+    el('dl', { className: 'facts' },
+      row('Har $1000 dan o‘rtacha', money(r.net), tone(cents(r.net * 10)), `birja haqisiz ${money(r.avg)}`),
+      row('Zararsiz chiqish uchun', need > 100 ? 'imkonsiz' : num(need, 0) + '%', '', need > 100 ? 'take-profit birja haqini qoplamaydi' : `take-profit ulushi, o‘tmishda ${num(got, 0)}%`),
+      row('Odatda qancha kutilgan', r.half == null ? 'tegmagan' : long(r.half), '', r.half == null ? '' : 'yarmi shu vaqtgacha yopilgan')),
+    el('div', { className: 'vsay' }, ...say.map(t => el('p', { textContent: t }))),
+    el('p', { className: 'note', id: 'vNow', style: 'margin-top:12px' }),
+    el('p', { className: 'note', textContent: `${where}. ${since} tekshirildi.` }))
+}
+$('vSym').append(...Object.entries(COINS).map(([s, c]) => el('option', { value: s, textContent: c[0] })))
+$('vTf').append(...TFS.map(k => el('option', { value: k, textContent: TF_NAME[k] })))
+$('vRule').append(el('option', { value: '', textContent: 'Istalgan paytda' }), ...Object.entries(RULES).map(([k, r]) => el('option', { value: k, textContent: r.name })))
+$('vWait').append(...Object.entries(WAITS).map(([k, t]) => el('option', { value: k, textContent: t })))
+{
+  const s = store.get('mashina', {}), ok = s && COINS[s.sym] && TF[s.tf] && WAITS[s.wait] && s.sl > 0 && s.tp > 0 && Math.abs(s.dir) === 1 && (s.rule === '' || RULES[s.rule])
+  const v = ok ? s : { sym: 'BTCUSDT', tf: '4h', dir: 1, rule: 'ma', sl: 2, tp: 4, wait: 30 }
+  for (const [k, id] of [['sym', 'vSym'], ['tf', 'vTf'], ['dir', 'vDir'], ['rule', 'vRule'], ['wait', 'vWait']]) $(id).value = v[k]
+  for (const [k, id] of [['sl', 'vSl'], ['tp', 'vTp']]) $(id).value = String(v[k]).replace('.', ',')
+}
+$('vForm').onsubmit = e => { e.preventDefault(); runMachine() }
+function openScan() { drawScan(); if (!zAt || Date.now() - zAt > 5 * MIN) scan() }
+
 /* ---------- Ochiladigan oynalar ---------- */
 const menus = [...document.querySelectorAll('details.menu')]
 addEventListener('pointerdown', e => { for (const m of menus) if (!m.contains(e.target)) m.open = false })
@@ -1283,7 +1540,7 @@ addEventListener('blur', () => { if (document.activeElement?.tagName === 'IFRAME
 addEventListener('keydown', e => { if (e.key === 'Escape') for (const m of menus) if (m.open) { m.open = false; m.firstElementChild.focus() } })
 
 label(); tick(); setInterval(tick, 5000)
-show(location.hash === '#/mashq' ? 'mashq' : 'bozor')
+show(viewOf())
 </script>
 </body>
 </html>
